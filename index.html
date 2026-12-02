@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Climate Indexes</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--mute:#667085;--line:#e4e7ec;--pos:#d9480f;--neg:#1971c2;--ok:#2f9e44;--warn:#e8890c;--bad:#c92a2a;--acc:#1f3864}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1419;--card:#18202a;--ink:#e6eaf0;--mute:#93a0b1;--line:#2a3441;--pos:#ff8a4c;--neg:#5aa9ff;--ok:#51cf66;--warn:#ffa94d;--bad:#ff6b6b;--acc:#8db1ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:20px 16px 8px;max-width:1200px;margin:auto}h1{margin:0;font-size:22px}.sub{color:var(--mute);font-size:13px;margin-top:2px}
+.bar{max-width:1200px;margin:8px auto;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:99px;cursor:pointer;font-size:13px}
+.chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:1200px;margin:auto;padding:8px 16px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.card:hover{border-color:var(--acc)}.card.off{opacity:.65;cursor:default}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px}.id{font-weight:700}
+.badge{font-size:11px;padding:2px 7px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.b-ok{color:var(--ok)}.b-warn{color:var(--warn)}.b-bad{color:var(--bad)}
+.name{color:var(--mute);font-size:12px;min-height:34px}.val{font-size:28px;font-weight:700;margin:2px 0}.pos{color:var(--pos)}.neg{color:var(--neg)}
+.meta{color:var(--mute);font-size:12px}svg{display:block;width:100%}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(900px,94vw);padding:16px}
+dialog::backdrop{background:#0008}.rng{display:flex;gap:6px;margin:8px 0}
+.note{color:var(--mute);font-size:12px;margin-top:6px}a{color:var(--acc)}
+.x{float:right;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1>Índices climáticos</h1><div class="sub" id="sub">Cargando…</div></header>
+<div class="bar" id="bar"></div>
+<main id="grid"></main>
+<dialog id="dlg"><button class="x" aria-label="Cerrar" onclick="dlg.close()">×</button><h2 id="dt" style="margin:0"></h2><div class="meta" id="dm"></div>
+<div class="rng" id="rng"></div><div id="chart"></div><div class="note" id="dn"></div></dialog>
+<script>
+const $=s=>document.querySelector(s);let ALL=[],FILTER='all',STAT={};
+const parseCSV=t=>t.trim().split('\n').slice(1).map(l=>{const i=l.indexOf(',');return[l.slice(0,i),+l.slice(i+1)]});
+function splitCsv(l){const o=[];let c='',q=0;for(const ch of l){if(ch=='"')q=!q;else if(ch==','&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o}
+function age(p){const y=+p.slice(0,4),m=+p.slice(5,7),d=p.length>7?+p.slice(8,10):28;return Math.round((Date.now()-new Date(y,m-1,Math.min(d,28)))/864e5)}
+function spark(s,w=180,h=36){if(s.length<2)return'';const v=s.map(x=>x[1]),mn=Math.min(...v,0),mx=Math.max(...v,0),r=(mx-mn)||1;
+ const X=i=>i/(s.length-1)*w,Y=x=>h-(x-mn)/r*(h-4)-2;const z=Y(0);
+ return`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><line x1="0" x2="${w}" y1="${z}" y2="${z}" stroke="var(--line)"/><polyline fill="none" stroke="var(--acc)" stroke-width="1.6" points="${v.map((x,i)=>X(i).toFixed(1)+','+Y(x).toFixed(1)).join(' ')}"/></svg>`}
+function bigChart(s,w=860,h=320){const P={l:44,r:10,t:10,b:24},v=s.map(x=>x[1]),mn=Math.min(...v,0),mx=Math.max(...v,0),r=(mx-mn)||1;
+ const X=i=>P.l+i/Math.max(s.length-1,1)*(w-P.l-P.r),Y=x=>P.t+(mx-x)/r*(h-P.t-P.b);
+ let g='';const raw=r/4,pw=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/pw,ns=(f<1.5?1:f<3.5?2:f<7.5?5:10)*pw;
+ for(let val=Math.ceil(mn/ns)*ns;val<=mx+1e-9;val+=ns){const y=Y(val);g+=`<line x1="${P.l}" x2="${w-P.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${P.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mute)">${+val.toFixed(2)}</text>`}
+ const step=Math.max(1,Math.floor(s.length/6));for(let i=0;i<s.length;i+=step)g+=`<text x="${X(i)}" y="${h-6}" font-size="11" fill="var(--mute)" text-anchor="middle">${s[i][0].slice(0,4)}</text>`;
+ const z=Y(0);return`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Serie temporal">${g}<line x1="${P.l}" x2="${w-P.r}" y1="${z}" y2="${z}" stroke="var(--mute)"/><polyline fill="none" stroke="var(--acc)" stroke-width="1.6" points="${s.map((x,i)=>X(i).toFixed(1)+','+Y(x[1]).toFixed(1)).join(' ')}"/></svg>`}
+async function load(){
+ const [lj,sc]=await Promise.all([fetch('data/latest.json').then(r=>r.json()),fetch('data/status.csv').then(r=>r.text())]);
+ sc.trim().split('\n').slice(1).forEach(l=>{const c=splitCsv(l);STAT[c[0]]={st:c[1],note:c[6],next:c[7]}});
+ ALL=lj.indices;$('#sub').textContent=`Datos NOAA CPC/PSL/NCEI · actualizado ${lj.generated_utc.slice(0,10)} (UTC)`;
+ await Promise.all(ALL.map(async x=>{if(!x.ok)return;try{x.series=parseCSV(await fetch(`data/history/${x.id}.csv`).then(r=>r.text()))}catch(e){x.series=[]}}));
+ bar();render();}
+function bar(){const o=[['all','Todos'],['ok','Al día'],['issue','Con problemas']];$('#bar').innerHTML=o.map(([k,t])=>`<button class="chip" aria-pressed="${FILTER==k}" data-k="${k}">${t}</button>`).join('');
+ $('#bar').onclick=e=>{const k=e.target.dataset.k;if(k){FILTER=k;bar();render()}}}
+function render(){const man=Object.entries(STAT).filter(([k,v])=>v.st.startsWith('🔴')).map(([k,v])=>({id:k,manual:1,note:v.note,next:v.next}));
+ const items=[...ALL.map(x=>({...x,a:x.ok?age(x.period):null})),...man].filter(x=>{const bad=x.manual||!x.ok||x.a>75;return FILTER=='all'||(FILTER=='ok'?!bad:bad)});
+ $('#grid').innerHTML=items.map(x=>{
+  if(x.manual)return`<div class="card off"><div class="top"><span class="id">${x.id}</span><span class="badge b-bad">Manual</span></div><div class="name">${x.note}</div><div class="meta">${x.next}</div></div>`;
+  if(!x.ok)return`<div class="card off"><div class="top"><span class="id">${x.id}</span><span class="badge b-bad">Fallo</span></div><div class="name">${x.error||''}</div></div>`;
+  const stale=x.a>75,b=stale?['b-warn','Retrasado']:x.source.includes('propio')?['b-warn','Calculado']:['b-ok','Al día'];
+  return`<button class="card" data-id="${x.id}"><div class="top"><span class="id">${x.id}</span><span class="badge ${b[0]}">${b[1]}</span></div><div class="name">${x.name}</div>
+  <div class="val ${x.value>0?'pos':'neg'}">${x.value>0?'+':''}${x.value.toFixed(2)}</div><div class="meta">${x.period} · hace ${x.a} d · ${x.unit}</div>${spark((x.series||[]).slice(-60))}</button>`}).join('')}
+$('#grid').onclick=e=>{const c=e.target.closest('[data-id]');if(c)open(c.dataset.id)};
+function open(id,yrs=20){const x=ALL.find(a=>a.id==id);$('#dt').textContent=`${x.id} — ${x.name}`;$('#dm').innerHTML=`Fuente: <a href="${x.url}" target="_blank" rel="noopener">${x.source}</a> · último dato ${x.period}`;
+ const R=[[5,'5 años'],[20,'20 años'],[0,'Todo']];$('#rng').innerHTML=R.map(([y,t])=>`<button class="chip" aria-pressed="${y==yrs}" data-y="${y}">${t}</button>`).join('');
+ $('#rng').onclick=e=>{if(e.target.dataset.y!=null)open(id,+e.target.dataset.y)};
+ const n=yrs?yrs*(x.unit=='amplitud'?365:12):x.series.length;$('#chart').innerHTML=bigChart(x.series.slice(-n));
+ $('#dn').textContent=x.source.includes('propio')?'Cálculo propio desde ERSSTv5 (Trenberth–Shea); no es la serie oficial.':'';if(!dlg.open)dlg.showModal()}
+const dlg=$('#dlg');dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+load().catch(e=>{$('#sub').textContent='No se pudieron cargar los datos: '+e.message});
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Genera el Excel final a partir de templates/climate_indices_base.xlsx + data/*.
+Requiere: pip install openpyxl. Salida: output/climate_indices_<AAAA-MM>.xlsx"""
+import csv, json
+from copy import copy
+from pathlib import Path
+import openpyxl
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter
+
+ROOT = Path(__file__).resolve().parent.parent
+J = json.loads((ROOT/"data/latest.json").read_text())
+L = {r["id"]: r for r in J["indices"]}
+GEN = J["generated_utc"][:10]
+WARM, COLD, NEUT, GREY = "FCE4D6", "DDEBF7", "E2EFDA", "EDEDED"
+
+def sgn(v, t=0.5, pos="POSITIVE", neg="NEGATIVE"):
+    return (pos, WARM) if v >= t else (neg, COLD) if v <= -t else ("NEUTRAL", NEUT)
+
+def label(key, ids):
+    v = {i: L[i]["value"] for i in ids if i in L and L[i]["ok"]}
+    if key == "ENSO":
+        x = v.get("RONI", v.get("ONI"))
+        if x is None: return "", GREY
+        if x >= 0.5:
+            s = "VERY STRONG" if x >= 2 else "STRONG" if x >= 1.5 else "MODERATE" if x >= 1 else "WEAK"
+            return f"EL NIÑO – {s}", WARM
+        return ("LA NIÑA", COLD) if x <= -0.5 else ("NEUTRAL", NEUT)
+    x = next(iter(v.values()), None)
+    if x is None: return "", GREY
+    if key == "SOI": return ("EL NIÑO-TYPE (negative)", WARM) if x <= -1 else ("LA NIÑA-TYPE (positive)", COLD) if x >= 1 else ("NEUTRAL", NEUT)
+    if key == "QBO": return ("WESTERLY (QBO-W)", NEUT) if x > 0 else ("EASTERLY (QBO-E)", COLD)
+    if key == "IOD (DMI)": return sgn(x, 0.4, "POSITIVE IOD", "NEGATIVE IOD")
+    if key == "MJO": return ("ACTIVE (amp > 1)", WARM) if x > 1 else ("WEAK / inactive (amp < 1)", NEUT)
+    return sgn(x)
+
+# fila del Excel (por prefijo del acrónimo) -> ids técnicos
+MAP = {"ENSO": ["RONI","ONI","MEI"], "SOI": ["SOI"], "QBO": ["QBO30"], "IOD": ["IOD"], "MJO": ["MJO"],
+       "NAO": ["NAO"], "AO": ["AO"], "EA/WR": ["EAWR"], "EA": ["EA"], "SCAND": ["SCAND"], "POL": ["POL"],
+       "PNA": ["PNA"], "PDO": ["PDO"], "IPO": ["IPO"], "AMO": ["AMO"], "TNA": ["TNA"], "SAM": ["SAM"]}
+def ids_for(acr):
+    a = acr.split(" (")[0].split(" /")[0].strip()
+    return a, MAP.get(a) or MAP.get(acr.split()[0])
+
+wb = openpyxl.load_workbook(ROOT/"templates/climate_indices_base.xlsx")
+ws = wb["Climate Indices"]
+ws["A2"] = (f"Status updated automatically {GEN} from NOAA CPC/PSL/NCEI (see 'Automation status'). Descriptive columns compiled "
+            "7 Oct 2026 from NOAA, BoM, WMO, CRU/UEA and peer-reviewed literature. ⚠ rows are NOT automated: the status text is the original manual value.")
+ws["E4"], ws["F4"] = "Current status / value (automated)", "Status source, period & fetch date"
+for r in range(5, 26):
+    acr = str(ws.cell(r, 1).value)
+    key, ids = ids_for(acr)
+    recs = [L[i] for i in (ids or []) if i in L and L[i]["ok"]]
+    if recs:
+        lab, col = label(key if key in ("ENSO","SOI","QBO","IOD (DMI)","MJO") else acr.split()[0], ids)
+        vals = "; ".join(f'{x["id"]} {x["value"]:+.2f} {x["unit"].replace("índice","index").replace("amplitud","amplitude")} ({x["period"]})' for x in recs)
+        note = " Computed from ERSSTv5 (Trenberth–Shea); not the official PSL series." if "AMO" in ids else ""
+        from datetime import date
+        pe = recs[0]["period"]; age = (date.fromisoformat(GEN) - date(int(pe[:4]), int(pe[5:7]), 28)).days
+        if age > 75:
+            lab, col = f"⚠ STALE – data only to {pe}; do not read as current", GREY
+        ws.cell(r, 5).value = f"{lab}\n{vals}{note}" if lab else vals
+        ws.cell(r, 6).value = f'{recs[0]["source"]}; data to {recs[0]["period"]}; fetched {GEN}'
+        ws.cell(r, 5).fill = PatternFill("solid", fgColor=col)
+    else:
+        old = ws.cell(r, 5).value or ""
+        ws.cell(r, 5).value = f"⚠ NOT AUTOMATED – manual value (7 Oct 2026):\n{old}"
+        ws.cell(r, 5).fill = PatternFill("solid", fgColor=GREY)
+    ws.cell(r, 5).alignment = Alignment(wrap_text=True, vertical="top")
+
+# ---- Hoja: Automation status ----
+st = wb.create_sheet("Automation status", 1)
+rows = list(csv.reader(open(ROOT/"data/status.csv", encoding="utf-8")))
+hdr_fill = PatternFill("solid", fgColor="1F3864")
+for i, row in enumerate(rows, 1):
+    for j, v in enumerate(row, 1):
+        c = st.cell(i, j, v); c.alignment = Alignment(wrap_text=True, vertical="top")
+        if i == 1: c.font, c.fill = Font(bold=True, color="FFFFFF"), hdr_fill
+    if i > 1:
+        k = row[1]
+        st.cell(i, 2).fill = PatternFill("solid", fgColor=("E2EFDA" if k.startswith("🟢") else "FFF2CC" if k.startswith(("🟡","🟠")) else "F8CBAD"))
+for j, w in enumerate([14, 26, 30, 12, 34, 12, 60, 60], 1): st.column_dimensions[get_column_letter(j)].width = w
+st.freeze_panes = "B2"; st.auto_filter.ref = st.dimensions
+
+# ---- Hoja: Recent values (últimos 24 meses) ----
+rv = wb.create_sheet("Recent values", 2)
+hist = {}
+for p in sorted((ROOT/"data/history").glob("*.csv")):
+    if p.name.startswith("_") or p.stem == "MJO": continue
+    d = {r["period"]: float(r["value"]) for r in csv.DictReader(open(p))}
+    hist[p.stem] = d
+months = sorted({m for d in hist.values() for m in d})[-24:]
+rv.cell(1, 1, "Index")
+for j, m in enumerate(months, 2): rv.cell(1, j, m)
+for i, (k, d) in enumerate(sorted(hist.items()), 2):
+    rv.cell(i, 1, k)
+    for j, m in enumerate(months, 2):
+        if m in d: rv.cell(i, j, d[m]).number_format = "0.00"
+for c in rv[1]: c.font, c.fill = Font(bold=True, color="FFFFFF"), hdr_fill
+rv.column_dimensions["A"].width = 12; rv.freeze_panes = "B2"
+from openpyxl.formatting.rule import ColorScaleRule
+rv.conditional_formatting.add(f"B2:{get_column_letter(len(months)+1)}{len(hist)+1}",
+    ColorScaleRule(start_type="num", start_value=-2.5, start_color="5B9BD5", mid_type="num", mid_value=0, mid_color="FFFFFF", end_type="num", end_value=2.5, end_color="ED7D31"))
+rv.cell(len(hist)+3, 1, "Source: data/history/*.csv (mixed units: indices in °C or standardized; QBO in m/s so colour scale is only indicative for it). MJO is daily and omitted.")
+
+# ---- Hoja: Data feeds (resultado real del último chequeo) ----
+df = wb["Data feeds"]
+df["D1"] = "Link status"
+for r in range(2, df.max_row + 1): df.cell(r, 4).value = None
+r = 2
+for x in J["indices"]:
+    df.cell(r, 1, x["id"] + " – " + x["name"]); df.cell(r, 2, x["url"]); df.cell(r, 3, x["source"])
+    df.cell(r, 4, f'{"OK" if x["ok"] else "FAILED: " + x.get("error","")} – tested {GEN}'); r += 1
+
+out = ROOT/"output"; out.mkdir(exist_ok=True)
+f = out/f"climate_indices_{GEN[:7]}.xlsx"; wb.save(f); print("escrito", f)

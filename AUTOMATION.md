@@ -38,6 +38,10 @@ Todas las URLs de la hoja "Data feeds" se probaron el 2026-12-02 desde un entorn
 - **RONI**: ASO-2026 = 2.01 (no 2.5); el umbral 2.5 se refiere a OND.
 - **Niño-3.4 semanal** (CPC `wksst9120.for`) disponible y no usado todavía.
 
+## Entregables
+- Excel: `output/climate_indices_AAAA-MM.xlsx` (hojas: Climate Indices, Automation status, Recent values, Data feeds), generado por `scripts/build_xlsx.py` desde `templates/climate_indices_base.xlsx`.
+- Visor: ver [VIEWER.md](VIEWER.md) e `index.html`.
+
 ## Siguientes pasos
 1. Generar el `.xlsx` automáticamente desde `data/latest.json` (hoja de estado con fecha/fuente por celda).
 2. Añadir ERA5 (clave CDS en GitHub Secrets) para SPV, MOi y WeMOi.
