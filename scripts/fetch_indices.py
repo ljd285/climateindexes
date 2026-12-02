@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Descarga los valores más recientes de los índices climáticos desde fuentes oficiales
+(NOAA CPC/PSL/NCEI) y escribe data/latest.json, data/latest.csv y data/history/<ID>.csv.
+
+Solo usa la librería estándar. Un fallo en una fuente NO detiene las demás.
+"""
+import csv, json, re, sys, urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+UA = "climateindexes-bot/1.0 (+https://github.com/ljd285/climateindexes)"
+MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read().decode("utf-8", "replace")
+
+def is_missing(v):
+    return v is None or abs(v) >= 99 and str(abs(v)).startswith(("99", "999"))
+
+# ---------- parsers: devuelven lista [(periodo 'YYYY-MM', valor)] ----------
+def parse_year_month_table(text, first_block_only=True):
+    """Tabla 'año + 12 meses'. Admite valores pegados (-999.9-999.9)."""
+    out, seen_header = [], 0
+    for line in text.splitlines():
+        if re.match(r"\s*YEAR\b", line):
+            seen_header += 1
+            if first_block_only and seen_header > 1: break
+            continue
+        m = re.match(r"\s*(\d{4})\s*(.*)$", line)
+        if not m: continue
+        vals = re.findall(r"-?\d+\.\d+|-?\d+", m.group(2))
+        if len(vals) < 2 or len(vals) > 12: continue
+        for i, v in enumerate(vals):
+            f = float(v)
+            if abs(f) >= 90: continue          # -99.9, -999.9, 99.99 = faltante
+            out.append((f"{m.group(1)}-{i+1:02d}", f))
+    return out
+
+def parse_psl(text):
+    """Formato PSL: 1ª línea 'ini fin', filas 'año v1..v12', pie con texto."""
+    out = []
+    for line in text.splitlines()[1:]:
+        p = line.split()
+        if 2 <= len(p) <= 13 and re.fullmatch(r"\d{4}", p[0]):
+            for i, v in enumerate(p[1:]):
+                try: f = float(v)
+                except ValueError: continue
+                if abs(f) < 90: out.append((f"{p[0]}-{i+1:02d}", f))
+    return out
+
+def parse_tele(col):
+    def f(text):
+        out = []
+        for line in text.splitlines():
+            m = re.match(r"\s*(\d{4})\s+(\d{1,2})\s+(.*)$", line)
+            if not m: continue
+            vals = re.findall(r"-?\d+\.\d+", m.group(3))   # separa valores pegados
+            if len(vals) <= col: continue
+            v = float(vals[col])
+            if v > -90: out.append((f"{m.group(1)}-{int(m.group(2)):02d}", v))
+        return out
+    return f
+
+def parse_seasonal(col):
+    """ONI/RONI: 'DJF 1950 ... ANOM' → periodo = mes central."""
+    centre = {"DJF":1,"JFM":2,"FMA":3,"MAM":4,"AMJ":5,"MJJ":6,"JJA":7,"JAS":8,"ASO":9,"SON":10,"OND":11,"NDJ":12}
+    def f(text):
+        out = []
+        for line in text.splitlines():
+            p = line.split()
+            if len(p) > col and p[0] in centre and p[1].isdigit():
+                out.append((f"{p[1]}-{centre[p[0]]:02d}", float(p[col]), p[0]))
+        return [(a[0], a[1]) for a in out]
+    return f
+
+def parse_mei(text):
+    """MEI.v2: bimestres DJ..ND; se asigna al segundo mes del bimestre."""
+    return parse_psl(text)
+
+def parse_daily_romi(text):
+    """Última fila diaria ROMI/OMI: año mes día ... amplitud."""
+    last = None
+    for line in text.splitlines():
+        p = line.split()
+        if len(p) >= 7 and p[0].isdigit() and abs(float(p[4])) < 90:
+            last = p
+    if not last: return []
+    return [(f"{last[0]}-{int(last[1]):02d}-{int(last[2]):02d}", float(last[6]))]
+
+# ---------- registro de fuentes ----------
+C = "https://www.cpc.ncep.noaa.gov"
+P = "https://psl.noaa.gov"
+SOURCES = [
+ # id, nombre, url, parser, unidad, fuente
+ ("ONI",  "ONI (Niño-3.4, 3-mes)",  f"{C}/data/indices/oni.ascii.txt",  parse_seasonal(3), "°C", "NOAA CPC"),
+ ("RONI", "RONI (Niño-3.4 relativo)", f"{C}/data/indices/RONI.ascii.txt", parse_seasonal(2), "°C", "NOAA CPC"),
+ ("MEI",  "MEI.v2",                 f"{P}/enso/mei/data/meiv2.data",     parse_mei, "índice", "NOAA PSL"),
+ ("SOI",  "SOI estandarizado",      f"{C}/data/indices/soi",             lambda t: parse_year_month_table(t[t.index("STANDARDIZED"):].replace("YEAR","YEAR",1), False) if "STANDARDIZED" in t else [], "índice", "NOAA CPC"),
+ ("IOD",  "DMI / IOD (mensual)",    f"{P}/gcos_wgsp/Timeseries/Data/dmi.had.long.data", parse_psl, "°C", "NOAA PSL (HadISST)"),
+ ("QBO30","QBO u30 (CPC)",          f"{C}/data/indices/qbo.u30.index",   parse_year_month_table, "m/s", "NOAA CPC"),
+ ("NAO",  "NAO (CPC, mensual)",     f"{C}/products/precip/CWlink/pna/norm.nao.monthly.b5001.current.ascii.table", parse_psl, "índice", "NOAA CPC"),
+ ("AO",   "AO (CPC, mensual)",      f"{C}/products/precip/CWlink/daily_ao_index/monthly.ao.index.b50.current.ascii.table", parse_psl, "índice", "NOAA CPC"),
+ ("PNA",  "PNA (CPC, mensual)",     f"{C}/products/precip/CWlink/pna/norm.pna.monthly.b5001.current.ascii.table", parse_psl, "índice", "NOAA CPC"),
+ ("SAM",  "SAM/AAO (CPC, mensual)", f"{C}/products/precip/CWlink/daily_ao_index/aao/monthly.aao.index.b79.current.ascii.table", parse_psl, "índice", "NOAA CPC"),
+ ("EA",   "East Atlantic",          "https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh", parse_tele(1), "índice", "NOAA CPC"),
+ ("EAWR", "East Atlantic/W Russia", "https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh", parse_tele(5), "índice", "NOAA CPC"),
+ ("SCAND","Scandinavia",            "https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh", parse_tele(6), "índice", "NOAA CPC"),
+ ("POL",  "Polar/Eurasia",          "https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh", parse_tele(8), "índice", "NOAA CPC"),
+ ("PDO",  "PDO (ERSSTv5)",          "https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/ersst.v5.pdo.dat", lambda t: parse_psl("x\n" + "\n".join(l for l in t.splitlines() if re.match(r"\s*\d{4}\s", l))), "índice", "NOAA NCEI"),
+ ("IPO",  "IPO / TPI",              f"{P}/data/timeseries/IPOTPI/tpi.timeseries.ersstv5.data", parse_psl, "°C", "NOAA PSL"),
+ ("TNA",  "TNA",                    f"{P}/data/correlation/tna.data",    parse_psl, "°C", "NOAA PSL"),
+ ("MJO",  "MJO ROMI (amplitud diaria)", f"{P}/mjo/mjoindex/romi.cpcolr.1x.txt", parse_daily_romi, "amplitud", "NOAA PSL"),
+]
+
+def main():
+    DATA.mkdir(exist_ok=True); (DATA/"history").mkdir(exist_ok=True)
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    cache, results = {}, []
+    for sid, name, url, parser, unit, src in SOURCES:
+        rec = {"id": sid, "name": name, "unit": unit, "source": src, "url": url,
+               "fetched_utc": now, "ok": False}
+        try:
+            text = cache.setdefault(url, get(url))
+            series = parser(text)
+            if not series: raise ValueError("sin datos válidos tras parsear")
+            period, value = series[-1]
+            prev = series[-2] if len(series) > 1 else None
+            rec.update(ok=True, period=period, value=value,
+                       previous_period=prev[0] if prev else None, previous_value=prev[1] if prev else None)
+            with open(DATA/"history"/f"{sid}.csv", "w", newline="") as fh:
+                w = csv.writer(fh); w.writerow(["period", "value"]); w.writerows(series)
+        except Exception as e:                       # una fuente rota no detiene el resto
+            rec["error"] = f"{type(e).__name__}: {e}"
+            print(f"[WARN] {sid}: {rec['error']}", file=sys.stderr)
+        results.append(rec)
+    (DATA/"latest.json").write_text(json.dumps({"generated_utc": now, "indices": results}, indent=2, ensure_ascii=False))
+    with open(DATA/"latest.csv", "w", newline="") as fh:
+        w = csv.writer(fh); w.writerow(["id","name","period","value","unit","source","ok","url"])
+        for r in results: w.writerow([r["id"], r["name"], r.get("period",""), r.get("value",""), r["unit"], r["source"], r["ok"], r["url"]])
+    bad = [r["id"] for r in results if not r["ok"]]
+    print(f"{len(results)-len(bad)}/{len(results)} fuentes OK" + (f"; fallidas: {bad}" if bad else ""))
+    return 1 if len(bad) == len(results) else 0
+
+if __name__ == "__main__":
+    sys.exit(main())
