@@ -48,3 +48,17 @@ así que varias fuentes que aquí aparecen bloqueadas (ub.edu, CDS, NOMADS, BoM�
 - Validación contra la serie oficial de la UB (126 meses, 2010–2020): **r = 0,79**; el signo coincide en el 82 % de los meses.
 - Último valor: oct-2026 = +0,72 (aprox.). Aparece como «Aproximado» en el visor y con aviso en el Excel.
 - Workflow `Probe sources` (manual) → escribe `PROBE_REPORT.md` con lo que responde cada fuente desde GitHub Actions.
+
+## Resultado del sondeo desde GitHub Actions (2026-12-02, ver `PROBE_REPORT.md`)
+| Fuente | Resultado | Consecuencia |
+|---|---|---|
+| NOMADS GFS (U 10 hPa, 60°N) | ✅ GRIB2 válido de 2,5 kB, **sin clave** | **SPV viable** con GFS; falta decodificar GRIB2 en el workflow |
+| CDS (ERA5) | ✅ portal y API responden | Posible vía alternativa, pero requiere clave gratuita |
+| JMA estratosfera | ✅ página accesible | No se ha comprobado si ofrece datos en texto |
+| ECA&D (zip real) | ✅ WeMOi calculado en el runner: 20/20 fuentes, +0,72 (oct-2026) | WeMOi aproximado en producción |
+| UB (WeMO) | ❌ HTTP 500 (error del servidor de la UB) | Reintentar más adelante; no es un bloqueo del runner |
+| BoM (SOI, IOD) | ❌ 403 también desde el runner | Descartado: bloquean clientes automáticos |
+| RAPID | ✅ portal; ❌ la URL de BODC era una suposición | Falta localizar el enlace directo del NetCDF |
+| (control ECA&D `date_timestamp.txt`) | ❌ 403 | Objeto inexistente que inventé; no es una señal real |
+
+Siguiente candidato: **SPV vía GFS** (decodificar con `pygrib`, acumulando un valor diario, ya que GFS no guarda histórico).
