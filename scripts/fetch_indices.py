@@ -81,15 +81,16 @@ def parse_mei(text):
     """MEI.v2: bimestres DJ..ND; se asigna al segundo mes del bimestre."""
     return parse_psl(text)
 
-def parse_daily_romi(text):
-    """Última fila diaria ROMI/OMI: año mes día ... amplitud."""
-    last = None
+def parse_daily_romi(text, keep=730):
+    """Serie diaria ROMI (amplitud = última columna); se guardan los últimos `keep` días."""
+    out = []
     for line in text.splitlines():
         p = line.split()
-        if len(p) >= 7 and p[0].isdigit() and abs(float(p[4])) < 90:
-            last = p
-    if not last: return []
-    return [(f"{last[0]}-{int(last[1]):02d}-{int(last[2]):02d}", float(last[6]))]
+        if len(p) >= 7 and p[0].isdigit():
+            try: amp = float(p[6]); ok = abs(float(p[4])) < 90
+            except ValueError: continue
+            if ok: out.append((f"{p[0]}-{int(p[1]):02d}-{int(p[2]):02d}", amp))
+    return out[-keep:]
 
 def _amo(_text):
     sys.path.insert(0, str(Path(__file__).resolve().parent))

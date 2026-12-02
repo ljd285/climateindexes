@@ -1,0 +1,44 @@
+# Plan: automatizar vórtice polar, WeMOi, MOi y AMOC
+
+Pruebas hechas el 2026-12-02 **desde un entorno con red limitada**. Importante: el runner de GitHub Actions tiene internet abierto,
+así que varias fuentes que aquí aparecen bloqueadas (ub.edu, CDS, NOMADS, BoM…) pueden funcionar allí. Eso se comprueba con el Paso 0.
+
+## Resultados por índice
+| Índice | Mejor vía | Verificado | Precisión esperada | Esfuerzo |
+|---|---|---|---|---|
+| **WeMOi** | Presión diaria de estaciones en ECA&D (zip en S3, lectura parcial por rango HTTP) | **Sí**: accesible; datos hasta 2026-10-31 (archivo del 11-nov) | **Aproximada** (r≈0,78 con la serie oficial) | Bajo–medio |
+| **SPV/SSW** | U10 a 60°N: (a) ERA5T vía CDS, o (b) GFS en NOMADS (GRIB2, sin clave) | **No** (hosts bloqueados aquí) | Alta (variable estándar de reanálisis/análisis) | Medio |
+| **MOi** | SLP en rejilla (GFS/ERA5) en los puntos de Argel y El Cairo | **No** | Aproximada | Medio–alto |
+| **AMOC** | Sin valor actual posible; publicar «último dato publicado» con su fecha | Sí (RAPID publica con 1–2 años de retraso) | — | Bajo |
+
+## WeMOi — lo que se comprobó
+- Definición: presión estandarizada de San Fernando menos Padua (Martín-Vide y López-Bustins, Univ. de Barcelona).
+- ECA&D tiene **San Fernando (id 27397)**, pero solo desde 2005. **Padova (id 380) termina en nov-1997**, por lo que no sirve para el valor actual.
+- Sustitutos cercanos en ECA&D: **Venezia Cavanis (27840, 2010→oct-2026)** y **Teolo (27781, 2010→jul-2026)**.
+- Contraste con la serie oficial de la UB (2010–2019, medias mensuales, estandarizando por mes): **r = 0,78 con Venezia** y **0,77 con Teolo**; desviación típica 1,02 frente a 1,08 oficial; pendiente 0,81.
+- Conclusión: sirve como **estimación**, no como índice oficial. Debe etiquetarse «aproximado (estaciones sustitutas)». La base de estandarización (solo ~10 años) es corta.
+- Cadencia: ECA&D se regenera aproximadamente una vez al mes, así que el dato llegaría con semanas de retraso. No sirve para seguimiento diario.
+- Licencia: ECA&D es de uso no comercial y exige citar. Hay que mostrar la atribución en el visor.
+- Si se encontrara la serie reciente de Padova (p. ej. desde el runner, UB o AEMET), se sustituiría y el cálculo sería el oficial.
+
+## Vórtice polar (U10@60°N)
+- Los reanálisis NCEP/NCAR y R2 de PSL no están al día (feb–mar 2026) y NASA/CPC solo publican gráficos.
+- **ERA5T (CDS)**: ~5 días de retraso; requiere cuenta gratuita y clave en *GitHub Secrets*; usa `cdsapi`.
+- **GFS (NOMADS)**: análisis diario sin clave, filtrado a 10 hPa/60°N; hay que decodificar GRIB2 (`pip install` de una librería en el workflow). No guarda histórico: se acumula día a día desde que se active.
+- Recomendación: empezar por GFS (sin clave); si falla, ERA5T.
+
+## MOi
+- Argel, El Cairo, Gibraltar y Lod **no están en ECA&D**, y la serie de CRU termina en 2022.
+- Única vía realista: SLP en rejilla (GFS/ERA5) en esos puntos, estandarizada con la climatología de CRU. Sería otra aproximación, con menos fiabilidad que el resto. Prioridad baja.
+
+## Orden propuesto
+0. **Probe** (1 ejecución manual de un workflow): comprobar desde el runner `cds.climate.copernicus.eu`, `nomads.ncep.noaa.gov`, `www.ub.edu/gc` y `bom.gov.au`. Define qué es viable sin gastar más tiempo.
+1. **WeMOi aproximado** (ECA&D, Venezia): único con vía ya probada. Etiquetado como aproximado y con atribución.
+2. **SPV** (GFS o ERA5T según el probe).
+3. **AMOC**: mostrar último dato publicado con fecha.
+4. **MOi**: solo si el probe y el tiempo lo justifican.
+
+## Riesgos
+- Estaciones sustitutas con huecos o cambios de equipo; el valor puede diferir del oficial en meses concretos.
+- Dependencia de GRIB2/CDS: más complejidad y un secreto que mantener.
+- Que el visor muestre como si fueran oficiales valores aproximados: se evita con la insignia «Calculado/aproximado» ya existente.
