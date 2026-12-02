@@ -16,4 +16,5 @@ POL,Polar/Eurasia,2026-10,-0.42,índice,NOAA CPC,True,https://ftp.cpc.ncep.noaa.
 PDO,PDO (ERSSTv5),2026-10,-2.2,índice,NOAA NCEI,True,https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/ersst.v5.pdo.dat
 IPO,IPO / TPI,2026-10,1.277,°C,NOAA PSL,True,https://psl.noaa.gov/data/timeseries/IPOTPI/tpi.timeseries.ersstv5.data
 TNA,TNA,2026-09,0.64,°C,NOAA PSL,True,https://psl.noaa.gov/data/correlation/tna.data
+AMO,AMO (calculado desde ERSSTv5),2026-10,0.007,°C,NOAA PSL ERSSTv5 (cálculo propio),True,https://psl.noaa.gov/thredds/dodsC/Datasets/noaa.ersst.v5/sst.mnmean.nc
 MJO,MJO ROMI (amplitud diaria),2026-11-26,0.79661,amplitud,NOAA PSL,True,https://psl.noaa.gov/mjo/mjoindex/romi.cpcolr.1x.txt

@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Genera STATUS.md y data/status.csv: estado de automatización de cada índice.
+Se calcula a partir de data/latest.json (resultado real de la última ejecución)."""
+import csv, json
+from datetime import date, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+latest = {r["id"]: r for r in json.loads((ROOT/"data/latest.json").read_text())["indices"]}
+gen = json.loads((ROOT/"data/latest.json").read_text())["generated_utc"][:10]
+today = date.fromisoformat(gen)
+
+# índice de la tabla original -> ids técnicos que lo alimentan
+MAP = [
+ ("ENSO",  ["RONI","ONI","MEI"], None),
+ ("SOI",   ["SOI"], "Escala CPC estandarizada; BoM (×10) bloquea clientes automáticos (403)"),
+ ("QBO",   ["QBO30"], None),
+ ("IOD",   ["IOD"], "Mensual de PSL con retraso; el semanal de BoM está bloqueado (403)"),
+ ("MJO",   ["MJO"], "ROMI diario (el RMM de PSL termina en 2021)"),
+ ("NAO",   ["NAO"], None),
+ ("AO",    ["AO"], None),
+ ("EA",    ["EA"], None),
+ ("EA/WR", ["EAWR"], None),
+ ("SCAND", ["SCAND"], None),
+ ("POL",   ["POL"], None),
+ ("PNA",   ["PNA"], None),
+ ("PDO",   ["PDO"], None),
+ ("IPO",   ["IPO"], None),
+ ("AMO",   ["AMO"], "Cálculo propio (Trenberth–Shea, ERSSTv5); corr. 0.79 con serie oficial PSL"),
+ ("TNA",   ["TNA"], None),
+ ("SAM",   ["SAM"], None),
+]
+MANUAL = [  # no automatizables hoy: (índice, motivo, siguiente paso)
+ ("SPV/SSW", "Reanálisis de PSL (NCEP/NCAR y R2) terminan en feb–mar 2026; NASA solo ofrece gráficos", "ERA5T (clave CDS gratuita, ~5 d de retraso) o JMA/CPC si exponen datos"),
+ ("AMOC",    "RAPID publica NetCDF con 1–2 años de retraso (no existe valor actual)", "Descarga anual de rapid.ac.uk; mostrar fecha del último dato"),
+ ("MOi",     "Serie CRU/UEA termina en 2022; sin producto en tiempo casi real", "Calcular desde SLP de estaciones (ECA&D) o aceptar 'último publicado'"),
+ ("WeMOi",   "Serie UB termina en 2019/2020; ub.edu no accesible desde el entorno", "Calcular SLP San Fernando − Padua (ECA&D) y estandarizar"),
+]
+STALE_DAYS = 75
+
+def period_end(p):
+    p = p[:10]
+    y, m = int(p[:4]), int(p[5:7]); d = int(p[8:10]) if len(p) == 10 else 28
+    return date(y, m, min(d, 28))
+
+rows = []
+for name, ids, note in MAP:
+    recs = [latest[i] for i in ids if i in latest]
+    ok = [r for r in recs if r["ok"]]
+    if not ok:
+        rows.append([name, "🔴 Fallo", "", "", "", "", "Error en la última ejecución", ""]); continue
+    r = ok[0]
+    lag = (today - period_end(r["period"])).days
+    st = "🟡 Calculado" if r["id"] == "AMO" else "🟢 Automático"
+    if lag > STALE_DAYS: st = "🟠 Automático, datos retrasados"
+    vals = "; ".join(f'{x["id"]} {x["value"]:+.2f}' for x in ok)
+    rows.append([name, st, r["source"], r["period"], vals, f"{lag} d", note or "", r["url"]])
+for name, why, nxt in MANUAL:
+    rows.append([name, "🔴 No automatizado", "—", "—", "—", "—", why, nxt])
+
+hdr = ["Índice", "Estado", "Fuente", "Último dato", "Valor", "Antigüedad", "Notas / motivo", "URL o siguiente paso"]
+with open(ROOT/"data/status.csv", "w", newline="") as fh:
+    w = csv.writer(fh); w.writerow(hdr); w.writerows(rows)
+n = lambda s: sum(1 for r in rows if r[1].startswith(s))
+md = [f"# Estado de la automatización", "",
+      f"Generado: {gen} · 🟢 {n('🟢')} automáticos · 🟡 {n('🟡')} calculados · 🟠 {n('🟠')} con retraso · 🔴 {n('🔴')} no automatizados", "",
+      "| " + " | ".join(hdr[:7]) + " |", "|" + "---|" * 7]
+for r in rows: md.append("| " + " | ".join(str(c).replace("|", "/") for c in r[:7]) + " |")
+md += ["", "Antigüedad = días desde el final del periodo del último dato hasta la fecha de generación.",
+       f"Se marca 🟠 si supera {STALE_DAYS} días. Los valores completos están en `data/latest.csv`."]
+(ROOT/"STATUS.md").write_text("\n".join(md) + "\n")
+print("\n".join(md[:30]))

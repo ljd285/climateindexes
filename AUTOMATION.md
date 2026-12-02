@@ -4,7 +4,7 @@ Origen: tabla `climate_indices_2026-10.xlsx` (hojas "Climate Indices" y "Data fe
 Todas las URLs de la hoja "Data feeds" se probaron el 2026-12-02 desde un entorno con red limitada.
 
 ## Resumen
-- **18 de 21 índices se automatizan hoy** con `scripts/fetch_indices.py` (Python estándar, sin dependencias) y el workflow `.github/workflows/update-indices.yml` (diario, commit de `data/`).
+- **17 de 21 índices se automatizan hoy** (16 directos + AMO calculado; el IOD llega con retraso). Estado en vivo: [STATUS.md](STATUS.md). Ver también la prueba con PSL abajo. **(Texto original:** 18 de 21**)** con `scripts/fetch_indices.py` (Python estándar, sin dependencias) y el workflow `.github/workflows/update-indices.yml` (diario, commit de `data/`).
 - Salida: `data/latest.json`, `data/latest.csv` y series completas en `data/history/<ID>.csv`.
 
 ## Estado por fuente (probado)
@@ -42,3 +42,8 @@ Todas las URLs de la hoja "Data feeds" se probaron el 2026-12-02 desde un entorn
 1. Generar el `.xlsx` automáticamente desde `data/latest.json` (hoja de estado con fecha/fuente por celda).
 2. Añadir ERA5 (clave CDS en GitHub Secrets) para SPV, MOi y WeMOi.
 3. Alertas: abrir issue si una fuente falla 3 días seguidos.
+
+## Prueba de la vía PSL (2026-12-02)
+- **AMO**: viable. Se calcula desde ERSSTv5 por OPeNDAP (`scripts/derived_amo.py`, caché incremental). Correlación 0.79 con la serie oficial de PSL (385 meses, 1991–2023). Último valor oct-2026: +0.01 °C (neutro porque el índice resta el calentamiento global; no contradice una cuenca cálida).
+- **Vórtice polar (U10@60N)**: **no viable por PSL**. NCEP/NCAR llega al 17-mar-2026 y Reanalysis-2 al 28-feb-2026; los productos derivados terminan en feb-2026.
+- PSL limita peticiones (HTTP 429): el código espera y reintenta.

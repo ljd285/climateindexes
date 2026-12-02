@@ -1,0 +1,22 @@
+Índice,Estado,Fuente,Último dato,Valor,Antigüedad,Notas / motivo,URL o siguiente paso
+ENSO,🟢 Automático,NOAA CPC,2026-09,RONI +2.01; ONI +2.51; MEI +2.53,65 d,,https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt
+SOI,🟢 Automático,NOAA CPC,2026-10,SOI -1.10,35 d,Escala CPC estandarizada; BoM (×10) bloquea clientes automáticos (403),https://www.cpc.ncep.noaa.gov/data/indices/soi
+QBO,🟢 Automático,NOAA CPC,2026-10,QBO30 +15.91,35 d,,https://www.cpc.ncep.noaa.gov/data/indices/qbo.u30.index
+IOD,"🟠 Automático, datos retrasados",NOAA PSL (HadISST),2026-05,IOD +0.15,188 d,Mensual de PSL con retraso; el semanal de BoM está bloqueado (403),https://psl.noaa.gov/gcos_wgsp/Timeseries/Data/dmi.had.long.data
+MJO,🟢 Automático,NOAA PSL,2026-11-26,MJO +0.80,6 d,ROMI diario (el RMM de PSL termina en 2021),https://psl.noaa.gov/mjo/mjoindex/romi.cpcolr.1x.txt
+NAO,🟢 Automático,NOAA CPC,2026-10,NAO +1.19,35 d,,https://www.cpc.ncep.noaa.gov/products/precip/CWlink/pna/norm.nao.monthly.b5001.current.ascii.table
+AO,🟢 Automático,NOAA CPC,2026-10,AO +1.29,35 d,,https://www.cpc.ncep.noaa.gov/products/precip/CWlink/daily_ao_index/monthly.ao.index.b50.current.ascii.table
+EA,🟢 Automático,NOAA CPC,2026-10,EA +1.21,35 d,,https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh
+EA/WR,🟢 Automático,NOAA CPC,2026-10,EAWR -1.74,35 d,,https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh
+SCAND,🟢 Automático,NOAA CPC,2026-10,SCAND +0.02,35 d,,https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh
+POL,🟢 Automático,NOAA CPC,2026-10,POL -0.42,35 d,,https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh
+PNA,🟢 Automático,NOAA CPC,2026-10,PNA +0.28,35 d,,https://www.cpc.ncep.noaa.gov/products/precip/CWlink/pna/norm.pna.monthly.b5001.current.ascii.table
+PDO,🟢 Automático,NOAA NCEI,2026-10,PDO -2.20,35 d,,https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/ersst.v5.pdo.dat
+IPO,🟢 Automático,NOAA PSL,2026-10,IPO +1.28,35 d,,https://psl.noaa.gov/data/timeseries/IPOTPI/tpi.timeseries.ersstv5.data
+AMO,🟡 Calculado,NOAA PSL ERSSTv5 (cálculo propio),2026-10,AMO +0.01,35 d,"Cálculo propio (Trenberth–Shea, ERSSTv5); corr. 0.79 con serie oficial PSL",https://psl.noaa.gov/thredds/dodsC/Datasets/noaa.ersst.v5/sst.mnmean.nc
+TNA,🟢 Automático,NOAA PSL,2026-09,TNA +0.64,65 d,,https://psl.noaa.gov/data/correlation/tna.data
+SAM,🟢 Automático,NOAA CPC,2026-10,SAM +0.36,35 d,,https://www.cpc.ncep.noaa.gov/products/precip/CWlink/daily_ao_index/aao/monthly.aao.index.b79.current.ascii.table
+SPV/SSW,🔴 No automatizado,—,—,—,—,Reanálisis de PSL (NCEP/NCAR y R2) terminan en feb–mar 2026; NASA solo ofrece gráficos,"ERA5T (clave CDS gratuita, ~5 d de retraso) o JMA/CPC si exponen datos"
+AMOC,🔴 No automatizado,—,—,—,—,RAPID publica NetCDF con 1–2 años de retraso (no existe valor actual),Descarga anual de rapid.ac.uk; mostrar fecha del último dato
+MOi,🔴 No automatizado,—,—,—,—,Serie CRU/UEA termina en 2022; sin producto en tiempo casi real,Calcular desde SLP de estaciones (ECA&D) o aceptar 'último publicado'
+WeMOi,🔴 No automatizado,—,—,—,—,Serie UB termina en 2019/2020; ub.edu no accesible desde el entorno,Calcular SLP San Fernando − Padua (ECA&D) y estandarizar

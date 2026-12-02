@@ -91,6 +91,11 @@ def parse_daily_romi(text):
     if not last: return []
     return [(f"{last[0]}-{int(last[1]):02d}-{int(last[2]):02d}", float(last[6]))]
 
+def _amo(_text):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from derived_amo import amo_series
+    return amo_series()
+
 # ---------- registro de fuentes ----------
 C = "https://www.cpc.ncep.noaa.gov"
 P = "https://psl.noaa.gov"
@@ -113,6 +118,7 @@ SOURCES = [
  ("PDO",  "PDO (ERSSTv5)",          "https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/ersst.v5.pdo.dat", lambda t: parse_psl("x\n" + "\n".join(l for l in t.splitlines() if re.match(r"\s*\d{4}\s", l))), "índice", "NOAA NCEI"),
  ("IPO",  "IPO / TPI",              f"{P}/data/timeseries/IPOTPI/tpi.timeseries.ersstv5.data", parse_psl, "°C", "NOAA PSL"),
  ("TNA",  "TNA",                    f"{P}/data/correlation/tna.data",    parse_psl, "°C", "NOAA PSL"),
+ ("AMO",  "AMO (calculado desde ERSSTv5)", "https://psl.noaa.gov/thredds/dodsC/Datasets/noaa.ersst.v5/sst.mnmean.nc", _amo, "°C", "NOAA PSL ERSSTv5 (cálculo propio)"),
  ("MJO",  "MJO ROMI (amplitud diaria)", f"{P}/mjo/mjoindex/romi.cpcolr.1x.txt", parse_daily_romi, "amplitud", "NOAA PSL"),
 ]
 
@@ -124,7 +130,7 @@ def main():
         rec = {"id": sid, "name": name, "unit": unit, "source": src, "url": url,
                "fetched_utc": now, "ok": False}
         try:
-            text = cache.setdefault(url, get(url))
+            text = cache.setdefault(url, "" if parser is _amo else get(url))
             series = parser(text)
             if not series: raise ValueError("sin datos válidos tras parsear")
             period, value = series[-1]
