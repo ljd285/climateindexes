@@ -36,6 +36,8 @@ MANUAL = [  # no automatizables hoy: (índice, motivo, siguiente paso)
  ("MOi",     "Serie CRU/UEA termina en 2022; sin producto en tiempo casi real", "Calcular desde SLP de estaciones (ECA&D) o aceptar 'último publicado'"),
  ("WeMOi",   "Serie UB termina en 2019/2020; ub.edu no accesible desde el entorno", "Calcular SLP San Fernando − Padua (ECA&D) y estandarizar"),
 ]
+INFO = json.loads((ROOT/"data/index_info.json").read_text())
+KEY = {"ENSO":"RONI","QBO":"QBO30","EA/WR":"EAWR"}      # fila de la tabla -> clave de index_info.json
 STALE_DAYS = 75
 
 def period_end(p):
@@ -58,15 +60,19 @@ for name, ids, note in MAP:
 for name, why, nxt in MANUAL:
     rows.append([name, "🔴 No automatizado", "—", "—", "—", "—", why, nxt])
 
-hdr = ["Índice", "Estado", "Fuente", "Último dato", "Valor", "Antigüedad", "Notas / motivo", "URL o siguiente paso"]
+def pre(r):
+    i = INFO[KEY.get(r[0], r[0])]
+    return [f'#{i["rank"]} {i["impact"]}', r[0], i["name"]] + r[1:], i["rank"]
+rows = [x for x, _ in sorted((pre(r) for r in rows), key=lambda t: t[1])]
+hdr = ["Prioridad Europa", "Índice", "Nombre", "Estado", "Fuente", "Último dato", "Valor", "Antigüedad", "Notas / motivo", "URL o siguiente paso"]
 with open(ROOT/"data/status.csv", "w", newline="") as fh:
     w = csv.writer(fh); w.writerow(hdr); w.writerows(rows)
-n = lambda s: sum(1 for r in rows if r[1].startswith(s))
+n = lambda s: sum(1 for r in rows if r[3].startswith(s))
 md = [f"# Estado de la automatización", "",
       f"Generado: {gen} · 🟢 {n('🟢')} automáticos · 🟡 {n('🟡')} calculados · 🟠 {n('🟠')} con retraso · 🔴 {n('🔴')} no automatizados", "",
-      "| " + " | ".join(hdr[:7]) + " |", "|" + "---|" * 7]
-for r in rows: md.append("| " + " | ".join(str(c).replace("|", "/") for c in r[:7]) + " |")
-md += ["", "Antigüedad = días desde el final del periodo del último dato hasta la fecha de generación.",
+      "| " + " | ".join(hdr[:9]) + " |", "|" + "---|" * 9]
+for r in rows: md.append("| " + " | ".join(str(c).replace("|", "/") for c in r[:9]) + " |")
+md += ["", "Orden: importancia relativa sobre Europa (criterio cualitativo, ver `data/index_info.json`); los índices sin datos o desactualizados se mantienen en su posición.", "", "Antigüedad = días desde el final del periodo del último dato hasta la fecha de generación.",
        f"Se marca 🟠 si supera {STALE_DAYS} días. Los valores completos están en `data/latest.csv`."]
 (ROOT/"STATUS.md").write_text("\n".join(md) + "\n")
-print("\n".join(md[:30]))
+print("\n".join(md[:9]))

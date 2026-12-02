@@ -68,6 +68,30 @@ for r in range(5, 26):
         ws.cell(r, 5).fill = PatternFill("solid", fgColor=GREY)
     ws.cell(r, 5).alignment = Alignment(wrap_text=True, vertical="top")
 
+# ---- Ordenar hoja principal por importancia sobre Europa + columna K ----
+INFO = json.loads((ROOT/"data/index_info.json").read_text())
+KEYMAP = {"ENSO":"RONI","SOI":"SOI","QBO":"QBO30","IOD":"IOD","MJO":"MJO","NAO":"NAO","AO":"AO","SPV":"SPV/SSW","EA":"EA",
+          "EA/WR":"EAWR","SCAND":"SCAND","POL":"POL","PNA":"PNA","PDO":"PDO","IPO":"IPO","AMO":"AMO","AMOC":"AMOC","TNA":"TNA",
+          "SAM":"SAM","MOi":"MOi","WeMOi":"WeMOi"}
+def rowkey(r):
+    a = str(ws.cell(r, 1).value); a = a.split(" (")[0].split(" /")[0].strip()
+    return KEYMAP.get(a) or KEYMAP[a.split()[0]]
+snap = []
+for r in range(5, 26):
+    snap.append((INFO[rowkey(r)]["rank"], INFO[rowkey(r)],
+                 [(ws.cell(r, c).value, copy(ws.cell(r, c)._style)) for c in range(1, 11)], ws.row_dimensions[r].height))
+snap.sort(key=lambda t: t[0])
+ws.cell(4, 11).value = "Europe priority"; ws.cell(4, 11)._style = copy(ws.cell(4, 10)._style)
+ws.column_dimensions["K"].width = 20
+for r, (rank, info, cells, h) in zip(range(5, 26), snap):
+    for c, (v, sty) in enumerate(cells, 1):
+        ws.cell(r, c).value = v; ws.cell(r, c)._style = sty
+    ws.row_dimensions[r].height = h
+    k = ws.cell(r, 11); k._style = copy(cells[9][1]); k.value = f'#{rank} – {info["impact"]}\n{info["name"]}'
+    k.alignment = Alignment(wrap_text=True, vertical="top")
+ws.auto_filter.ref = "A4:K25"
+ws["A2"] = ws["A2"].value + " Rows are sorted by relative importance over Europe (qualitative criterion, see data/index_info.json)."
+
 # ---- Hoja: Automation status ----
 st = wb.create_sheet("Automation status", 1)
 rows = list(csv.reader(open(ROOT/"data/status.csv", encoding="utf-8")))
@@ -77,9 +101,9 @@ for i, row in enumerate(rows, 1):
         c = st.cell(i, j, v); c.alignment = Alignment(wrap_text=True, vertical="top")
         if i == 1: c.font, c.fill = Font(bold=True, color="FFFFFF"), hdr_fill
     if i > 1:
-        k = row[1]
-        st.cell(i, 2).fill = PatternFill("solid", fgColor=("E2EFDA" if k.startswith("🟢") else "FFF2CC" if k.startswith(("🟡","🟠")) else "F8CBAD"))
-for j, w in enumerate([14, 26, 30, 12, 34, 12, 60, 60], 1): st.column_dimensions[get_column_letter(j)].width = w
+        k = row[3]
+        st.cell(i, 4).fill = PatternFill("solid", fgColor=("E2EFDA" if k.startswith("🟢") else "FFF2CC" if k.startswith(("🟡","🟠")) else "F8CBAD"))
+for j, w in enumerate([18, 12, 34, 26, 30, 12, 34, 12, 60, 60], 1): st.column_dimensions[get_column_letter(j)].width = w
 st.freeze_panes = "B2"; st.auto_filter.ref = st.dimensions
 
 # ---- Hoja: Recent values (últimos 24 meses) ----

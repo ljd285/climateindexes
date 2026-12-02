@@ -23,6 +23,12 @@ main{max-width:1200px;margin:auto;padding:8px 16px 40px;display:grid;grid-templa
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(900px,94vw);padding:16px}
 dialog::backdrop{background:#0008}.rng{display:flex;gap:6px;margin:8px 0}
 .note{color:var(--mute);font-size:12px;margin-top:6px}a{color:var(--acc)}
+.rk{font-size:11px;color:var(--mute)}.nm{display:flex;gap:6px;align-items:flex-start;justify-content:space-between;min-height:36px}
+.help{flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--mute);background:none;color:var(--mute);font-size:12px;line-height:1;cursor:help;padding:0}
+.help:hover,.help:focus-visible{background:var(--acc);color:#fff;border-color:var(--acc)}
+#tip{position:fixed;z-index:50;width:min(320px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:10px;padding:10px 12px;font-size:13px;box-shadow:0 8px 24px #0004;display:none}
+#tip b{display:block;margin-bottom:4px}#tip .l{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
+.card:focus-visible{outline:2px solid var(--acc)}
 .x{float:right;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer}
 </style>
 </head>
@@ -30,10 +36,11 @@ dialog::backdrop{background:#0008}.rng{display:flex;gap:6px;margin:8px 0}
 <header><h1>Índices climáticos</h1><div class="sub" id="sub">Cargando…</div></header>
 <div class="bar" id="bar"></div>
 <main id="grid"></main>
+<div id="tip" role="tooltip"></div>
 <dialog id="dlg"><button class="x" aria-label="Cerrar" onclick="dlg.close()">×</button><h2 id="dt" style="margin:0"></h2><div class="meta" id="dm"></div>
 <div class="rng" id="rng"></div><div id="chart"></div><div class="note" id="dn"></div></dialog>
 <script>
-const $=s=>document.querySelector(s);let ALL=[],FILTER='all',STAT={};
+const $=s=>document.querySelector(s);let ALL=[],FILTER='all',SORT='eu',STAT={},INFO={};
 const parseCSV=t=>t.trim().split('\n').slice(1).map(l=>{const i=l.indexOf(',');return[l.slice(0,i),+l.slice(i+1)]});
 function splitCsv(l){const o=[];let c='',q=0;for(const ch of l){if(ch=='"')q=!q;else if(ch==','&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o}
 function age(p){const y=+p.slice(0,4),m=+p.slice(5,7),d=p.length>7?+p.slice(8,10):28;return Math.round((Date.now()-new Date(y,m-1,Math.min(d,28)))/864e5)}
@@ -47,23 +54,40 @@ function bigChart(s,w=860,h=320){const P={l:44,r:10,t:10,b:24},v=s.map(x=>x[1]),
  const step=Math.max(1,Math.floor(s.length/6));for(let i=0;i<s.length;i+=step)g+=`<text x="${X(i)}" y="${h-6}" font-size="11" fill="var(--mute)" text-anchor="middle">${s[i][0].slice(0,4)}</text>`;
  const z=Y(0);return`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Serie temporal">${g}<line x1="${P.l}" x2="${w-P.r}" y1="${z}" y2="${z}" stroke="var(--mute)"/><polyline fill="none" stroke="var(--acc)" stroke-width="1.6" points="${s.map((x,i)=>X(i).toFixed(1)+','+Y(x[1]).toFixed(1)).join(' ')}"/></svg>`}
 async function load(){
- const [lj,sc]=await Promise.all([fetch('data/latest.json').then(r=>r.json()),fetch('data/status.csv').then(r=>r.text())]);
- sc.trim().split('\n').slice(1).forEach(l=>{const c=splitCsv(l);STAT[c[0]]={st:c[1],note:c[6],next:c[7]}});
+ const [lj,sc,inf]=await Promise.all([fetch('data/latest.json').then(r=>r.json()),fetch('data/status.csv').then(r=>r.text()),fetch('data/index_info.json').then(r=>r.json())]);
+ INFO=inf;sc.trim().split('\n').slice(1).forEach(l=>{const c=splitCsv(l);STAT[c[1]]={st:c[3],note:c[8],next:c[9]}});
  ALL=lj.indices;$('#sub').textContent=`Datos NOAA CPC/PSL/NCEI · actualizado ${lj.generated_utc.slice(0,10)} (UTC)`;
  await Promise.all(ALL.map(async x=>{if(!x.ok)return;try{x.series=parseCSV(await fetch(`data/history/${x.id}.csv`).then(r=>r.text()))}catch(e){x.series=[]}}));
  bar();render();}
-function bar(){const o=[['all','Todos'],['ok','Al día'],['issue','Con problemas']];$('#bar').innerHTML=o.map(([k,t])=>`<button class="chip" aria-pressed="${FILTER==k}" data-k="${k}">${t}</button>`).join('');
- $('#bar').onclick=e=>{const k=e.target.dataset.k;if(k){FILTER=k;bar();render()}}}
+function bar(){const o=[['all','Todos'],['ok','Al día'],['issue','Con problemas']],so=[['eu','Orden: importancia en Europa'],['az','Orden: A–Z']];
+ $('#bar').innerHTML=o.map(([k,t])=>`<button class="chip" aria-pressed="${FILTER==k}" data-k="${k}">${t}</button>`).join('')+'<span style="flex:1"></span>'+so.map(([k,t])=>`<button class="chip" aria-pressed="${SORT==k}" data-s="${k}">${t}</button>`).join('');
+ $('#bar').onclick=e=>{const k=e.target.dataset.k,q=e.target.dataset.s;if(k){FILTER=k}else if(q){SORT=q}else return;bar();render()}}
+const inf=id=>INFO[id]||{rank:99,impact:'',name:id,measures:'',europe:''};
+const help=id=>`<button type="button" class="help" data-help="${id}" aria-label="Qué es ${inf(id).name}" aria-describedby="tip">?</button>`;
 function render(){const man=Object.entries(STAT).filter(([k,v])=>v.st.startsWith('🔴')).map(([k,v])=>({id:k,manual:1,note:v.note,next:v.next}));
- const items=[...ALL.map(x=>({...x,a:x.ok?age(x.period):null})),...man].filter(x=>{const bad=x.manual||!x.ok||x.a>75;return FILTER=='all'||(FILTER=='ok'?!bad:bad)});
- $('#grid').innerHTML=items.map(x=>{
-  if(x.manual)return`<div class="card off"><div class="top"><span class="id">${x.id}</span><span class="badge b-bad">Manual</span></div><div class="name">${x.note}</div><div class="meta">${x.next}</div></div>`;
-  if(!x.ok)return`<div class="card off"><div class="top"><span class="id">${x.id}</span><span class="badge b-bad">Fallo</span></div><div class="name">${x.error||''}</div></div>`;
+ let items=[...ALL.map(x=>({...x,a:x.ok?age(x.period):null})),...man].filter(x=>{const bad=x.manual||!x.ok||x.a>75;return FILTER=='all'||(FILTER=='ok'?!bad:bad)});
+ items.sort(SORT=='az'?(p,q)=>p.id.localeCompare(q.id):(p,q)=>inf(p.id).rank-inf(q.id).rank||p.id.localeCompare(q.id));
+ $('#grid').innerHTML=items.map(x=>{const i=inf(x.id),rk=SORT=='eu'?`<div class="rk">#${Math.floor(i.rank)} · impacto en Europa: ${i.impact}</div>`:`<div class="rk">Impacto en Europa: ${i.impact} (#${Math.floor(i.rank)})</div>`;
+  const nm=`<div class="nm"><span class="name">${i.name}</span>${help(x.id)}</div>`;
+  if(x.manual)return`<div class="card off"><div class="top"><span class="id">${x.id}</span><span class="badge b-bad">Manual</span></div>${rk}${nm}<div class="meta">${x.note}</div><div class="meta" style="margin-top:4px">➜ ${x.next}</div></div>`;
+  if(!x.ok)return`<div class="card off"><div class="top"><span class="id">${x.id}</span><span class="badge b-bad">Fallo</span></div>${rk}${nm}<div class="meta">${x.error||''}</div></div>`;
   const stale=x.a>75,b=stale?['b-warn','Retrasado']:x.source.includes('propio')?['b-warn','Calculado']:['b-ok','Al día'];
-  return`<button class="card" data-id="${x.id}"><div class="top"><span class="id">${x.id}</span><span class="badge ${b[0]}">${b[1]}</span></div><div class="name">${x.name}</div>
-  <div class="val ${x.value>0?'pos':'neg'}">${x.value>0?'+':''}${x.value.toFixed(2)}</div><div class="meta">${x.period} · hace ${x.a} d · ${x.unit}</div>${spark((x.series||[]).slice(-60))}</button>`}).join('')}
-$('#grid').onclick=e=>{const c=e.target.closest('[data-id]');if(c)open(c.dataset.id)};
-function open(id,yrs=20){const x=ALL.find(a=>a.id==id);$('#dt').textContent=`${x.id} — ${x.name}`;$('#dm').innerHTML=`Fuente: <a href="${x.url}" target="_blank" rel="noopener">${x.source}</a> · último dato ${x.period}`;
+  return`<div class="card" role="button" tabindex="0" data-id="${x.id}"><div class="top"><span class="id">${x.id}</span><span class="badge ${b[0]}">${b[1]}</span></div>${rk}${nm}
+  <div class="val ${x.value>0?'pos':'neg'}">${x.value>0?'+':''}${x.value.toFixed(2)}</div><div class="meta">${x.period} · hace ${x.a} d · ${x.unit}</div>${spark((x.series||[]).slice(-60))}</div>`}).join('')}
+const tip=$('#tip');let tipFor=null,lastShow=0;
+function showTip(btn){const i=inf(btn.dataset.help);tip.innerHTML=`<b>${i.name}</b><div class="l">Qué mide</div>${i.measures}<div class="l">Por qué importa en Europa</div>${i.europe}`;tip.style.display='block';tipFor=btn;lastShow=Date.now();
+ const r=btn.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.style.display='none';tipFor=null}
+const G=$('#grid');
+G.addEventListener('mouseover',e=>{const h=e.target.closest('.help');if(h)showTip(h)});
+G.addEventListener('mouseout',e=>{if(e.target.closest('.help')&&document.activeElement!==e.target.closest('.help'))hideTip()});
+G.addEventListener('focusin',e=>{const h=e.target.closest('.help');if(h)showTip(h)});
+G.addEventListener('focusout',e=>{if(e.target.closest('.help'))hideTip()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')hideTip()});
+document.addEventListener('scroll',hideTip,true);
+G.onclick=e=>{const h=e.target.closest('.help');if(h){e.stopPropagation();(tipFor===h&&Date.now()-lastShow>500)?hideTip():showTip(h);return}hideTip();const c=e.target.closest('[data-id]');if(c)open(c.dataset.id)};
+G.onkeydown=e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('.card[data-id]')){e.preventDefault();open(e.target.dataset.id)}};
+function open(id,yrs=20){const x=ALL.find(a=>a.id==id);const i=inf(x.id);$('#dt').textContent=`${x.id} — ${i.name}`;$('#dm').innerHTML=`<p style="margin:6px 0;color:var(--ink)"><b>Qué mide:</b> ${i.measures}<br><b>Europa:</b> ${i.europe}</p>Fuente: <a href="${x.url}" target="_blank" rel="noopener">${x.source}</a> · último dato ${x.period}`;
  const R=[[5,'5 años'],[20,'20 años'],[0,'Todo']];$('#rng').innerHTML=R.map(([y,t])=>`<button class="chip" aria-pressed="${y==yrs}" data-y="${y}">${t}</button>`).join('');
  $('#rng').onclick=e=>{if(e.target.dataset.y!=null)open(id,+e.target.dataset.y)};
  const n=yrs?yrs*(x.unit=='amplitud'?365:12):x.series.length;$('#chart').innerHTML=bigChart(x.series.slice(-n));

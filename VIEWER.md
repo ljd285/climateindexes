@@ -29,3 +29,8 @@ Eso condiciona la elección: el visor no necesita servidor ni base de datos.
 - MJO solo guarda el último día (no hay serie histórica en `data/history/MJO.csv`), así que su tarjeta no tiene gráfica.
 - Los índices manuales (vórtice polar, AMOC, MOi, WeMOi) aparecen como tarjetas informativas, sin valor.
 - Las escalas mezclan °C, índices estandarizados y m/s; no hay un eje común entre tarjetas.
+
+## Orden y explicaciones (añadido)
+- Las tarjetas se ordenan por importancia relativa sobre Europa (`data/index_info.json`, campo `rank`); botón para ordenar A–Z. Los índices sin datos o desactualizados conservan su posición.
+- Cada tarjeta muestra el nombre completo y una «?» (ratón, foco de teclado o toque) con *qué mide* y *por qué importa en Europa*. El mismo texto aparece en la ventana de detalle.
+- El orden es un criterio **cualitativo** basado en los efectos descritos en la tabla original, no una medida cuantitativa. Se cambia editando `rank` en `data/index_info.json`.

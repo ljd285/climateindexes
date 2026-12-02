@@ -63,7 +63,7 @@ def amo_series():
     for a in range(0, len(missing), CHUNK):
         part = missing[a:a + CHUNK]
         for t, na, gl in _chunk(part[0], part[-1]):
-            have[t] = (na, gl)
+            have[t] = (round(na, 4), round(gl, 4))   # mismo redondeo que la caché → resultado reproducible
         save(); time.sleep(3)                  # guarda progreso tras cada bloque
     clim = {}
     for t, (na, gl) in have.items():
