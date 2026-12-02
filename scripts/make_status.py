@@ -27,6 +27,7 @@ MAP = [
  ("PDO",   ["PDO"], None),
  ("IPO",   ["IPO"], None),
  ("AMO",   ["AMO"], "Cálculo propio (Trenberth–Shea, ERSSTv5); corr. 0.79 con serie oficial PSL"),
+ ("WeMOi", ["WeMOi"], "Aproximado: San Fernando − Venezia (sustituta de Padova), ECA&D; corr. 0.79 con serie oficial UB"),
  ("TNA",   ["TNA"], None),
  ("SAM",   ["SAM"], None),
 ]
@@ -34,7 +35,6 @@ MANUAL = [  # no automatizables hoy: (índice, motivo, siguiente paso)
  ("SPV/SSW", "Reanálisis de PSL (NCEP/NCAR y R2) terminan en feb–mar 2026; NASA solo ofrece gráficos", "ERA5T (clave CDS gratuita, ~5 d de retraso) o JMA/CPC si exponen datos"),
  ("AMOC",    "RAPID publica NetCDF con 1–2 años de retraso (no existe valor actual)", "Descarga anual de rapid.ac.uk; mostrar fecha del último dato"),
  ("MOi",     "Serie CRU/UEA termina en 2022; sin producto en tiempo casi real", "Calcular desde SLP de estaciones (ECA&D) o aceptar 'último publicado'"),
- ("WeMOi",   "Serie UB termina en 2019/2020; ub.edu no accesible desde el entorno", "Calcular SLP San Fernando − Padua (ECA&D) y estandarizar"),
 ]
 INFO = json.loads((ROOT/"data/index_info.json").read_text())
 KEY = {"ENSO":"RONI","QBO":"QBO30","EA/WR":"EAWR"}      # fila de la tabla -> clave de index_info.json
@@ -53,7 +53,7 @@ for name, ids, note in MAP:
         rows.append([name, "🔴 Fallo", "", "", "", "", "Error en la última ejecución", ""]); continue
     r = ok[0]
     lag = (today - period_end(r["period"])).days
-    st = "🟡 Calculado" if r["id"] == "AMO" else "🟢 Automático"
+    st = "🟡 Calculado" if "propio" in r["source"] else "🟢 Automático"
     if lag > STALE_DAYS: st = "🟠 Automático, datos retrasados"
     vals = "; ".join(f'{x["id"]} {x["value"]:+.2f}' for x in ok)
     rows.append([name, st, r["source"], r["period"], vals, f"{lag} d", note or "", r["url"]])

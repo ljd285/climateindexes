@@ -97,6 +97,11 @@ def _amo(_text):
     from derived_amo import amo_series
     return amo_series()
 
+def _wemoi(_text):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from derived_wemoi import wemoi_series
+    return wemoi_series()
+
 # ---------- registro de fuentes ----------
 C = "https://www.cpc.ncep.noaa.gov"
 P = "https://psl.noaa.gov"
@@ -120,6 +125,7 @@ SOURCES = [
  ("IPO",  "IPO / TPI",              f"{P}/data/timeseries/IPOTPI/tpi.timeseries.ersstv5.data", parse_psl, "°C", "NOAA PSL"),
  ("TNA",  "TNA",                    f"{P}/data/correlation/tna.data",    parse_psl, "°C", "NOAA PSL"),
  ("AMO",  "AMO (calculado desde ERSSTv5)", "https://psl.noaa.gov/thredds/dodsC/Datasets/noaa.ersst.v5/sst.mnmean.nc", _amo, "°C", "NOAA PSL ERSSTv5 (cálculo propio)"),
+ ("WeMOi","WeMOi (aproximado, ECA&D)", "https://knmi-ecad-assets-prd.s3.amazonaws.com/download/ECA_blend_pp.zip", _wemoi, "índice", "ECA&D (cálculo propio, estaciones sustitutas)"),
  ("MJO",  "MJO ROMI (amplitud diaria)", f"{P}/mjo/mjoindex/romi.cpcolr.1x.txt", parse_daily_romi, "amplitud", "NOAA PSL"),
 ]
 
@@ -131,7 +137,7 @@ def main():
         rec = {"id": sid, "name": name, "unit": unit, "source": src, "url": url,
                "fetched_utc": now, "ok": False}
         try:
-            text = cache.setdefault(url, "" if parser is _amo else get(url))
+            text = cache.setdefault(url, "" if parser in (_amo, _wemoi) else get(url))
             series = parser(text)
             if not series: raise ValueError("sin datos válidos tras parsear")
             period, value = series[-1]

@@ -4,7 +4,7 @@ Prioridad Europa,Índice,Nombre,Estado,Fuente,Último dato,Valor,Antigüedad,Not
 #3 Alto,AO,Oscilación Ártica (Modo Anular del Norte),🟢 Automático,NOAA CPC,2026-10,AO +1.29,35 d,,https://www.cpc.ncep.noaa.gov/products/precip/CWlink/daily_ao_index/monthly.ao.index.b50.current.ascii.table
 #4 Alto,EA,Patrón del Atlántico Este,🟢 Automático,NOAA CPC,2026-10,EA +1.21,35 d,,https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh
 #5 Alto,SCAND,Patrón de Escandinavia,🟢 Automático,NOAA CPC,2026-10,SCAND +0.02,35 d,,https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh
-#6 Alto (regional),WeMOi,Índice de Oscilación del Mediterráneo Occidental,🔴 No automatizado,—,—,—,—,Serie UB termina en 2019/2020; ub.edu no accesible desde el entorno,Calcular SLP San Fernando − Padua (ECA&D) y estandarizar
+#6 Alto (regional),WeMOi,Índice de Oscilación del Mediterráneo Occidental,🟡 Calculado,"ECA&D (cálculo propio, estaciones sustitutas)",2026-10,WeMOi +0.72,35 d,"Aproximado: San Fernando − Venezia (sustituta de Padova), ECA&D; corr. 0.79 con serie oficial UB",https://knmi-ecad-assets-prd.s3.amazonaws.com/download/ECA_blend_pp.zip
 #7 Medio,EA/WR,Patrón Atlántico Este / Rusia Occidental,🟢 Automático,NOAA CPC,2026-10,EAWR -1.74,35 d,,https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh
 #8 Medio (regional),MOi,Índice de Oscilación del Mediterráneo,🔴 No automatizado,—,—,—,—,Serie CRU/UEA termina en 2022; sin producto en tiempo casi real,Calcular desde SLP de estaciones (ECA&D) o aceptar 'último publicado'
 #9 Medio,ENSO,Índice Oceánico de El Niño relativo,🟢 Automático,NOAA CPC,2026-09,RONI +2.01; ONI +2.51; MEI +2.53,65 d,,https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt

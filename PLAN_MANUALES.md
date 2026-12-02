@@ -42,3 +42,9 @@ así que varias fuentes que aquí aparecen bloqueadas (ub.edu, CDS, NOMADS, BoM�
 - Estaciones sustitutas con huecos o cambios de equipo; el valor puede diferir del oficial en meses concretos.
 - Dependencia de GRIB2/CDS: más complejidad y un secreto que mantener.
 - Que el visor muestre como si fueran oficiales valores aproximados: se evita con la insignia «Calculado/aproximado» ya existente.
+
+## Actualización 2026-12-02: WeMOi aproximado implementado
+- `scripts/derived_wemoi.py`: San Fernando − Venezia Cavanis (ECA&D), estandarizado por mes con base 2010–2019. Lectura por rango HTTP del zip, sin bajar los 253 MB.
+- Validación contra la serie oficial de la UB (126 meses, 2010–2020): **r = 0,79**; el signo coincide en el 82 % de los meses.
+- Último valor: oct-2026 = +0,72 (aprox.). Aparece como «Aproximado» en el visor y con aviso en el Excel.
+- Workflow `Probe sources` (manual) → escribe `PROBE_REPORT.md` con lo que responde cada fuente desde GitHub Actions.

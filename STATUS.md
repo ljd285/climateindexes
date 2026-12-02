@@ -1,6 +1,6 @@
 # Estado de la automatización
 
-Generado: 2026-12-02 · 🟢 15 automáticos · 🟡 1 calculados · 🟠 1 con retraso · 🔴 4 no automatizados
+Generado: 2026-12-02 · 🟢 15 automáticos · 🟡 2 calculados · 🟠 1 con retraso · 🔴 3 no automatizados
 
 | Prioridad Europa | Índice | Nombre | Estado | Fuente | Último dato | Valor | Antigüedad | Notas / motivo |
 |---|---|---|---|---|---|---|---|---|
@@ -9,7 +9,7 @@ Generado: 2026-12-02 · 🟢 15 automáticos · 🟡 1 calculados · 🟠 1 con 
 | #3 Alto | AO | Oscilación Ártica (Modo Anular del Norte) | 🟢 Automático | NOAA CPC | 2026-10 | AO +1.29 | 35 d |  |
 | #4 Alto | EA | Patrón del Atlántico Este | 🟢 Automático | NOAA CPC | 2026-10 | EA +1.21 | 35 d |  |
 | #5 Alto | SCAND | Patrón de Escandinavia | 🟢 Automático | NOAA CPC | 2026-10 | SCAND +0.02 | 35 d |  |
-| #6 Alto (regional) | WeMOi | Índice de Oscilación del Mediterráneo Occidental | 🔴 No automatizado | — | — | — | — | Serie UB termina en 2019/2020; ub.edu no accesible desde el entorno |
+| #6 Alto (regional) | WeMOi | Índice de Oscilación del Mediterráneo Occidental | 🟡 Calculado | ECA&D (cálculo propio, estaciones sustitutas) | 2026-10 | WeMOi +0.72 | 35 d | Aproximado: San Fernando − Venezia (sustituta de Padova), ECA&D; corr. 0.79 con serie oficial UB |
 | #7 Medio | EA/WR | Patrón Atlántico Este / Rusia Occidental | 🟢 Automático | NOAA CPC | 2026-10 | EAWR -1.74 | 35 d |  |
 | #8 Medio (regional) | MOi | Índice de Oscilación del Mediterráneo | 🔴 No automatizado | — | — | — | — | Serie CRU/UEA termina en 2022; sin producto en tiempo casi real |
 | #9 Medio | ENSO | Índice Oceánico de El Niño relativo | 🟢 Automático | NOAA CPC | 2026-09 | RONI +2.01; ONI +2.51; MEI +2.53 | 65 d |  |

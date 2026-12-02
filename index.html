@@ -97,7 +97,7 @@ function detail(id,W=420){const i=inf(id),x=ALL.find(a=>a.id==id),m=STAT[id];
   const rg=[[5,'5 años'],[20,'20 años'],[0,'Todo']].map(([y,t])=>`<button class="chip" aria-pressed="${y==YRS}" data-y="${y}">${t}</button>`).join('');
   return head+`<div class="big ${cls(id,x.value)}">${fmt(x.value)} <span class="meta" style="font-size:13px;font-weight:400">${x.unit} · ${x.period}</span></div>
    <div class="rng">${rg}</div>${chart(s,{id,w:W,h:Math.round(W*.62),big:true})}<div class="hint">Rojo: valores positivos · azul: negativos${UNSIGNED.has(id)?' (la amplitud del MJO no tiene signo)':''}. Pasa el cursor sobre el gráfico para ver cada valor.</div>`+expl+
-   `<div class="l">Últimos valores</div><table>${rows}</table><p class="meta" style="margin-top:8px">Fuente: <a href="${x.url}" target="_blank" rel="noopener">${x.source}</a>${x.source.includes('propio')?'<br>Cálculo propio desde ERSSTv5 (Trenberth–Shea); no es la serie oficial.':''}</p>`}
+   `<div class="l">Últimos valores</div><table>${rows}</table><p class="meta" style="margin-top:8px">Fuente: <a href="${x.url}" target="_blank" rel="noopener">${x.source}</a>${i.note?`<br><b>Nota:</b> ${i.note}`:''}</p>`}
 function mount(el,id){el.innerHTML=detail(id,Math.max(300,Math.round((el.clientWidth||440)-32)));const x=ALL.find(a=>a.id==id);
   el.onclick=e=>{const b=e.target.closest('[data-y]');if(b){YRS=+b.dataset.y;mount(el,id)}};
   if(x&&x.ok){const n=YRS?YRS*(x.unit=='amplitud'?365:12):x.series.length;hover(el,x.series.slice(-n),id)}}
@@ -115,7 +115,7 @@ function render(){const man=Object.entries(STAT).filter(([k,v])=>v.st.startsWith
  $('#grid').innerHTML=items.map(x=>{const i=inf(x.id),rk=`<div class="rk">#${Math.floor(i.rank)} · impacto en Europa: ${i.impact}</div>`,nm=`<div class="nm"><span class="name">${i.name}</span>${help(x.id)}</div>`,A=`class="card${x.id==SEL?' sel':''}" role="button" tabindex="0" data-id="${x.id}"`;
   if(x.manual)return`<div ${A.replace('"card','"card off')}><div class="top"><span class="id">${x.id}</span><span class="badge b-bad">Manual</span></div>${rk}${nm}<div class="meta">Sin automatizar · pulsa para ver detalle</div></div>`;
   if(!x.ok)return`<div ${A.replace('"card','"card off')}><div class="top"><span class="id">${x.id}</span><span class="badge b-bad">Fallo</span></div>${rk}${nm}<div class="meta">${x.error||''}</div></div>`;
-  const stale=x.a>75,b=stale?['b-warn','Retrasado']:x.source.includes('propio')?['b-warn','Calculado']:['b-ok','Al día'];
+  const stale=x.a>75,b=stale?['b-warn','Retrasado']:x.source.includes('propio')?['b-warn',(inf(x.id).note||'').startsWith('APROXIMADO')?'Aproximado':'Calculado']:['b-ok','Al día'];
   return`<div ${A}><div class="top"><span class="id">${x.id}</span><span class="badge ${b[0]}">${b[1]}</span></div>${rk}${nm}
   <div class="val ${cls(x.id,x.value)}">${fmt(x.value)}</div><div class="meta">${x.period} · hace ${x.a} d · ${x.unit}</div>${chart((x.series||[]).slice(-(x.unit=='amplitud'?120:60)),{id:x.id})}</div>`}).join('')}
 
