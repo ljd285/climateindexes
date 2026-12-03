@@ -2,9 +2,9 @@ id,name,period,value,unit,source,ok,url
 ONI,"ONI (Niño-3.4, 3-mes)",2026-09,2.51,°C,NOAA CPC,True,https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt
 RONI,RONI (Niño-3.4 relativo),2026-09,2.01,°C,NOAA CPC,True,https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt
 MEI,MEI.v2,2026-10,2.53,índice,NOAA PSL,True,https://psl.noaa.gov/enso/mei/data/meiv2.data
-SOI,SOI estandarizado,2026-10,-1.1,índice,NOAA CPC,True,https://www.cpc.ncep.noaa.gov/data/indices/soi
+SOI,SOI estandarizado,2026-11,-1.1,índice,NOAA CPC,True,https://www.cpc.ncep.noaa.gov/data/indices/soi
 IOD,DMI / IOD (mensual),2026-05,0.146,°C,NOAA PSL (HadISST),True,https://psl.noaa.gov/gcos_wgsp/Timeseries/Data/dmi.had.long.data
-QBO30,QBO u30 (CPC),2026-10,15.91,m/s,NOAA CPC,True,https://www.cpc.ncep.noaa.gov/data/indices/qbo.u30.index
+QBO30,QBO u30 (CPC),2026-11,14.57,m/s,NOAA CPC,True,https://www.cpc.ncep.noaa.gov/data/indices/qbo.u30.index
 NAO,"NAO (CPC, mensual)",2026-10,1.19,índice,NOAA CPC,True,https://www.cpc.ncep.noaa.gov/products/precip/CWlink/pna/norm.nao.monthly.b5001.current.ascii.table
 AO,"AO (CPC, mensual)",2026-10,1.287,índice,NOAA CPC,True,https://www.cpc.ncep.noaa.gov/products/precip/CWlink/daily_ao_index/monthly.ao.index.b50.current.ascii.table
 PNA,"PNA (CPC, mensual)",2026-10,0.28,índice,NOAA CPC,True,https://www.cpc.ncep.noaa.gov/products/precip/CWlink/pna/norm.pna.monthly.b5001.current.ascii.table
@@ -13,9 +13,10 @@ EA,East Atlantic,2026-10,1.21,índice,NOAA CPC,True,https://ftp.cpc.ncep.noaa.go
 EAWR,East Atlantic/W Russia,2026-10,-1.74,índice,NOAA CPC,True,https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh
 SCAND,Scandinavia,2026-10,0.02,índice,NOAA CPC,True,https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh
 POL,Polar/Eurasia,2026-10,-0.42,índice,NOAA CPC,True,https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh
-PDO,PDO (ERSSTv5),2026-10,-2.2,índice,NOAA NCEI,True,https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/ersst.v5.pdo.dat
+PDO,PDO (ERSSTv5),,,índice,NOAA NCEI,False,https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/ersst.v5.pdo.dat
 IPO,IPO / TPI,2026-10,1.277,°C,NOAA PSL,True,https://psl.noaa.gov/data/timeseries/IPOTPI/tpi.timeseries.ersstv5.data
 TNA,TNA,2026-09,0.64,°C,NOAA PSL,True,https://psl.noaa.gov/data/correlation/tna.data
 AMO,AMO (calculado desde ERSSTv5),2026-10,0.007,°C,NOAA PSL ERSSTv5 (cálculo propio),True,https://psl.noaa.gov/thredds/dodsC/Datasets/noaa.ersst.v5/sst.mnmean.nc
 WeMOi,"WeMOi (aproximado, ECA&D)",2026-10,0.72,índice,"ECA&D (cálculo propio, estaciones sustitutas)",True,https://knmi-ecad-assets-prd.s3.amazonaws.com/download/ECA_blend_pp.zip
-MJO,MJO ROMI (amplitud diaria),2026-11-26,0.79661,amplitud,NOAA PSL,True,https://psl.noaa.gov/mjo/mjoindex/romi.cpcolr.1x.txt
+SPV,Vórtice polar U10@60N (GFS),2026-12-02,32.11,m/s,NOAA NCEP GFS (cálculo propio),True,https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl
+MJO,MJO ROMI (amplitud diaria),2026-11-27,0.58713,amplitud,NOAA PSL,True,https://psl.noaa.gov/mjo/mjoindex/romi.cpcolr.1x.txt
