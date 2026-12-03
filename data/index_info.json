@@ -7,12 +7,13 @@
     "measures": "Diferencia de presión a nivel del mar entre la baja de Islandia y el anticiclón de las Azores. Fase positiva: borrascas más al norte; negativa: más al sur.",
     "europe": "El índice clave para Europa. NAO+: invierno suave, lluvioso y ventoso en el norte y noroeste, seco en Iberia y el Mediterráneo. NAO−: frío en el norte y lluvias en Iberia y el Mediterráneo."
   },
-  "SPV/SSW": {
+  "SPV": {
     "rank": 2,
     "impact": "Muy alto",
     "name": "Vórtice polar estratosférico / calentamientos súbitos",
     "measures": "Intensidad del viento del oeste a 10 hPa y 60°N. Un calentamiento súbito (SSW) lo invierte y suele partir el vórtice.",
-    "europe": "Tras un SSW, unas 2 de cada 3 veces sigue NAO/AO negativos durante semanas: frío y nieve en el norte y centro de Europa. Un vórtice fuerte favorece inviernos suaves y tormentosos."
+    "europe": "Tras un SSW, unas 2 de cada 3 veces sigue NAO/AO negativos durante semanas: frío y nieve en el norte y centro de Europa. Un vórtice fuerte favorece inviernos suaves y tormentosos.",
+    "note": "Calculado a partir de los análisis GFS de NOAA (viento zonal medio a 10 hPa y 60°N, media de 4 análisis diarios). La serie empieza el día de activación (GFS solo conserva ~10 días). Ojo: valores negativos en verano son normales; un calentamiento súbito (SSW) es la inversión en invierno (nov–mar)."
   },
   "AO": {
     "rank": 3,

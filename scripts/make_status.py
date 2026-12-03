@@ -27,12 +27,12 @@ MAP = [
  ("PDO",   ["PDO"], None),
  ("IPO",   ["IPO"], None),
  ("AMO",   ["AMO"], "Cálculo propio (Trenberth–Shea, ERSSTv5); corr. 0.79 con serie oficial PSL"),
+ ("SPV",   ["SPV"], "Cálculo propio desde análisis GFS (U 10 hPa, 60°N). La serie empieza el día de activación: GFS no guarda histórico"),
  ("WeMOi", ["WeMOi"], "Aproximado: San Fernando − Venezia (sustituta de Padova), ECA&D; corr. 0.79 con serie oficial UB"),
  ("TNA",   ["TNA"], None),
  ("SAM",   ["SAM"], None),
 ]
 MANUAL = [  # no automatizables hoy: (índice, motivo, siguiente paso)
- ("SPV/SSW", "Reanálisis de PSL (NCEP/NCAR y R2) terminan en feb–mar 2026; NASA solo ofrece gráficos", "ERA5T (clave CDS gratuita, ~5 d de retraso) o JMA/CPC si exponen datos"),
  ("AMOC",    "RAPID publica NetCDF con 1–2 años de retraso (no existe valor actual)", "Descarga anual de rapid.ac.uk; mostrar fecha del último dato"),
  ("MOi",     "Serie CRU/UEA termina en 2022; sin producto en tiempo casi real", "Calcular desde SLP de estaciones (ECA&D) o aceptar 'último publicado'"),
 ]

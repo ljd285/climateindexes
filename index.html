@@ -52,6 +52,7 @@ const wide=()=>matchMedia('(min-width:1000px)').matches;
 const parseCSV=t=>t.trim().split('\n').slice(1).map(l=>{const i=l.indexOf(',');return[l.slice(0,i),+l.slice(i+1)]});
 function splitCsv(l){const o=[];let c='',q=0;for(const ch of l){if(ch=='"')q=!q;else if(ch==','&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o}
 function age(p){const y=+p.slice(0,4),m=+p.slice(5,7),d=p.length>7?+p.slice(8,10):28;return Math.round((Date.now()-new Date(y,m-1,Math.min(d,28)))/864e5)}
+const daily=x=>(x.series&&x.series[0]&&x.series[0][0].length==10);
 const inf=id=>INFO[id]||{rank:99,impact:'',name:id,measures:'',europe:''};
 const fmt=v=>(v>0?'+':'')+v.toFixed(2);
 const cls=(id,v)=>UNSIGNED.has(id)?'neu':v>0?'pos':'neg';
@@ -92,7 +93,7 @@ function detail(id,W=420){const i=inf(id),x=ALL.find(a=>a.id==id),m=STAT[id];
   const head=`<h2>${id} — ${i.name}</h2><div class="meta">Prioridad ${Math.floor(i.rank)} de 21 en Europa · impacto: <b>${i.impact}</b></div>`;
   const expl=`<div class="l">Qué mide</div><p>${i.measures}</p><div class="l">Por qué importa en Europa</div><p>${i.europe}</p>`;
   if(!x||!x.ok){const mm=m||{};return head+`<p class="meta" style="margin-top:10px"><span class="badge b-bad">${x?'Fallo':'Manual'}</span> ${x?(x.error||''):(mm.note||'')}</p>${mm.next?`<p class="meta">➜ ${mm.next}</p>`:''}`+expl}
-  const n=YRS?YRS*(x.unit=='amplitud'?365:12):x.series.length,s=(x.series||[]).slice(-n),last=x.series[x.series.length-1];
+  const n=YRS?YRS*(daily(x)?365:12):x.series.length,s=(x.series||[]).slice(-n),last=x.series[x.series.length-1];
   const rows=x.series.slice(-6).reverse().map(r=>`<tr><td>${r[0]}</td><td class="${cls(id,r[1])}">${fmt(r[1])}</td></tr>`).join('');
   const rg=[[5,'5 años'],[20,'20 años'],[0,'Todo']].map(([y,t])=>`<button class="chip" aria-pressed="${y==YRS}" data-y="${y}">${t}</button>`).join('');
   return head+`<div class="big ${cls(id,x.value)}">${fmt(x.value)} <span class="meta" style="font-size:13px;font-weight:400">${x.unit} · ${x.period}</span></div>
@@ -100,7 +101,7 @@ function detail(id,W=420){const i=inf(id),x=ALL.find(a=>a.id==id),m=STAT[id];
    `<div class="l">Últimos valores</div><table>${rows}</table><p class="meta" style="margin-top:8px">Fuente: <a href="${x.url}" target="_blank" rel="noopener">${x.source}</a>${i.note?`<br><b>Nota:</b> ${i.note}`:''}</p>`}
 function mount(el,id){el.innerHTML=detail(id,Math.max(300,Math.round((el.clientWidth||440)-32)));const x=ALL.find(a=>a.id==id);
   el.onclick=e=>{const b=e.target.closest('[data-y]');if(b){YRS=+b.dataset.y;mount(el,id)}};
-  if(x&&x.ok){const n=YRS?YRS*(x.unit=='amplitud'?365:12):x.series.length;hover(el,x.series.slice(-n),id)}}
+  if(x&&x.ok){const n=YRS?YRS*(daily(x)?365:12):x.series.length;hover(el,x.series.slice(-n),id)}}
 function select(id){SEL=id;document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.id==id));
   if(wide()){mount($('#side'),id)}else{if(!dlg.open)dlg.showModal();mount($('#dbody'),id)}}
 
@@ -117,7 +118,7 @@ function render(){const man=Object.entries(STAT).filter(([k,v])=>v.st.startsWith
   if(!x.ok)return`<div ${A.replace('"card','"card off')}><div class="top"><span class="id">${x.id}</span><span class="badge b-bad">Fallo</span></div>${rk}${nm}<div class="meta">${x.error||''}</div></div>`;
   const stale=x.a>75,b=stale?['b-warn','Retrasado']:x.source.includes('propio')?['b-warn',(inf(x.id).note||'').startsWith('APROXIMADO')?'Aproximado':'Calculado']:['b-ok','Al día'];
   return`<div ${A}><div class="top"><span class="id">${x.id}</span><span class="badge ${b[0]}">${b[1]}</span></div>${rk}${nm}
-  <div class="val ${cls(x.id,x.value)}">${fmt(x.value)}</div><div class="meta">${x.period} · hace ${x.a} d · ${x.unit}</div>${chart((x.series||[]).slice(-(x.unit=='amplitud'?120:60)),{id:x.id})}</div>`}).join('')}
+  <div class="val ${cls(x.id,x.value)}">${fmt(x.value)}</div><div class="meta">${x.period} · hace ${x.a} d · ${x.unit}</div>${chart((x.series||[]).slice(-(daily(x)?120:60)),{id:x.id})}</div>`}).join('')}
 
 /* Tooltip "?" */
 const tip=$('#tip');let tipFor=null,lastShow=0;

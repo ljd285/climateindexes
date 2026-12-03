@@ -29,6 +29,7 @@ def label(key, ids):
     x = next(iter(v.values()), None)
     if x is None: return "", GREY
     if key == "SOI": return ("EL NIÑO-TYPE (negative)", WARM) if x <= -1 else ("LA NIÑA-TYPE (positive)", COLD) if x >= 1 else ("NEUTRAL", NEUT)
+    if key == "SPV": return ("WESTERLY (vortex intact)", WARM) if x > 0 else ("EASTERLY (reversal if Nov–Mar = SSW; normal in summer)", COLD)
     if key == "QBO": return ("WESTERLY (QBO-W)", NEUT) if x > 0 else ("EASTERLY (QBO-E)", COLD)
     if key == "IOD (DMI)": return sgn(x, 0.4, "POSITIVE IOD", "NEGATIVE IOD")
     if key == "MJO": return ("ACTIVE (amp > 1)", WARM) if x > 1 else ("WEAK / inactive (amp < 1)", NEUT)
@@ -37,7 +38,7 @@ def label(key, ids):
 # fila del Excel (por prefijo del acrónimo) -> ids técnicos
 MAP = {"ENSO": ["RONI","ONI","MEI"], "SOI": ["SOI"], "QBO": ["QBO30"], "IOD": ["IOD"], "MJO": ["MJO"],
        "NAO": ["NAO"], "AO": ["AO"], "EA/WR": ["EAWR"], "EA": ["EA"], "SCAND": ["SCAND"], "POL": ["POL"],
-       "PNA": ["PNA"], "PDO": ["PDO"], "IPO": ["IPO"], "AMO": ["AMO"], "WeMOi": ["WeMOi"], "TNA": ["TNA"], "SAM": ["SAM"]}
+       "PNA": ["PNA"], "PDO": ["PDO"], "IPO": ["IPO"], "AMO": ["AMO"], "WeMOi": ["WeMOi"], "SPV": ["SPV"], "TNA": ["TNA"], "SAM": ["SAM"]}
 def ids_for(acr):
     a = acr.split(" (")[0].split(" /")[0].strip()
     return a, MAP.get(a) or MAP.get(acr.split()[0])
@@ -55,7 +56,8 @@ for r in range(5, 26):
         lab, col = label(key if key in ("ENSO","SOI","QBO","IOD (DMI)","MJO") else acr.split()[0], ids)
         vals = "; ".join(f'{x["id"]} {x["value"]:+.2f} {x["unit"].replace("índice","index").replace("amplitud","amplitude")} ({x["period"]})' for x in recs)
         note = (" Computed from ERSSTv5 (Trenberth–Shea); not the official PSL series." if "AMO" in ids else
-                " APPROXIMATE: San Fernando minus Venezia (substitute for Padova) from ECA&D; r≈0.79 vs official UB series. ECA&D: non-commercial use, cite Klein Tank et al. 2002." if "WeMOi" in ids else "")
+                " APPROXIMATE: San Fernando minus Venezia (substitute for Padova) from ECA&D; r≈0.79 vs official UB series. ECA&D: non-commercial use, cite Klein Tank et al. 2002." if "WeMOi" in ids else
+                " Computed from NOAA GFS analyses (U 10 hPa, 60°N); series starts at activation date (GFS keeps ~10 days). Negative values are normal in summer." if "SPV" in ids else "")
         from datetime import date
         pe = recs[0]["period"]; age = (date.fromisoformat(GEN) - date(int(pe[:4]), int(pe[5:7]), 28)).days
         if age > 75:
@@ -71,7 +73,7 @@ for r in range(5, 26):
 
 # ---- Ordenar hoja principal por importancia sobre Europa + columna K ----
 INFO = json.loads((ROOT/"data/index_info.json").read_text())
-KEYMAP = {"ENSO":"RONI","SOI":"SOI","QBO":"QBO30","IOD":"IOD","MJO":"MJO","NAO":"NAO","AO":"AO","SPV":"SPV/SSW","EA":"EA",
+KEYMAP = {"ENSO":"RONI","SOI":"SOI","QBO":"QBO30","IOD":"IOD","MJO":"MJO","NAO":"NAO","AO":"AO","SPV":"SPV","EA":"EA",
           "EA/WR":"EAWR","SCAND":"SCAND","POL":"POL","PNA":"PNA","PDO":"PDO","IPO":"IPO","AMO":"AMO","AMOC":"AMOC","TNA":"TNA",
           "SAM":"SAM","MOi":"MOi","WeMOi":"WeMOi"}
 def rowkey(r):

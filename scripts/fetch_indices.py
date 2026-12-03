@@ -13,10 +13,17 @@ DATA = ROOT / "data"
 UA = "climateindexes-bot/1.0 (+https://github.com/ljd285/climateindexes)"
 MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
-def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read().decode("utf-8", "replace")
+def get(url, tries=3):
+    """Descarga con reintentos (errores 5xx/red transitorios)."""
+    import time
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read().decode("utf-8", "replace")
+        except Exception:
+            if k == tries - 1: raise
+            time.sleep(5 * (k + 1))
 
 def is_missing(v):
     return v is None or abs(v) >= 99 and str(abs(v)).startswith(("99", "999"))
@@ -102,6 +109,11 @@ def _wemoi(_text):
     from derived_wemoi import wemoi_series
     return wemoi_series()
 
+def _spv(_text):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from derived_spv import spv_series
+    return spv_series()
+
 # ---------- registro de fuentes ----------
 C = "https://www.cpc.ncep.noaa.gov"
 P = "https://psl.noaa.gov"
@@ -126,6 +138,7 @@ SOURCES = [
  ("TNA",  "TNA",                    f"{P}/data/correlation/tna.data",    parse_psl, "°C", "NOAA PSL"),
  ("AMO",  "AMO (calculado desde ERSSTv5)", "https://psl.noaa.gov/thredds/dodsC/Datasets/noaa.ersst.v5/sst.mnmean.nc", _amo, "°C", "NOAA PSL ERSSTv5 (cálculo propio)"),
  ("WeMOi","WeMOi (aproximado, ECA&D)", "https://knmi-ecad-assets-prd.s3.amazonaws.com/download/ECA_blend_pp.zip", _wemoi, "índice", "ECA&D (cálculo propio, estaciones sustitutas)"),
+ ("SPV",  "Vórtice polar U10@60N (GFS)", "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl", _spv, "m/s", "NOAA NCEP GFS (cálculo propio)"),
  ("MJO",  "MJO ROMI (amplitud diaria)", f"{P}/mjo/mjoindex/romi.cpcolr.1x.txt", parse_daily_romi, "amplitud", "NOAA PSL"),
 ]
 
@@ -137,7 +150,7 @@ def main():
         rec = {"id": sid, "name": name, "unit": unit, "source": src, "url": url,
                "fetched_utc": now, "ok": False}
         try:
-            text = cache.setdefault(url, "" if parser in (_amo, _wemoi) else get(url))
+            text = cache.setdefault(url, "" if parser in (_amo, _wemoi, _spv) else get(url))
             series = parser(text)
             if not series: raise ValueError("sin datos válidos tras parsear")
             period, value = series[-1]
