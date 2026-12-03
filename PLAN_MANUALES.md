@@ -62,3 +62,12 @@ así que varias fuentes que aquí aparecen bloqueadas (ub.edu, CDS, NOMADS, BoM�
 | (control ECA&D `date_timestamp.txt`) | ❌ 403 | Objeto inexistente que inventé; no es una señal real |
 
 Siguiente candidato: **SPV vía GFS** (decodificar con `pygrib`, acumulando un valor diario, ya que GFS no guarda histórico).
+
+## Actualización 2026-12-03: vórtice polar implementado (GFS)
+- `scripts/derived_spv.py`: U medio a 10 hPa y 60°N desde los análisis GFS de NOMADS (GRIB2, decodificado con `pygrib`). Valor diario = media de los 4 análisis; solo días completos.
+- Probado en el runner: serie de 9 días (24-nov → 2-dic), último valor **+32,1 m/s** (vientos del oeste, vórtice intacto). Aparece como «Calculado».
+- **Sin histórico previo**: GFS conserva ~10 días; la serie crece desde la activación. Para dar contexto (anomalía frente a la climatología) habría que añadir otra fuente.
+- Interpretación: negativo en verano es normal; un SSW es la inversión en invierno (nov–mar). Nota incluida en el visor.
+- Al mismo tiempo: si una fuente cae (p. ej. NCEI devolvió 503 al PDO), se conserva el último dato y se marca «Fuente caída».
+
+Pendiente manual: **MOi** y **AMOC**.
