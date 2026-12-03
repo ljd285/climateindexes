@@ -55,6 +55,7 @@ for name, ids, note in MAP:
     lag = (today - period_end(r["period"])).days
     st = "🟡 Calculado" if "propio" in r["source"] else "🟢 Automático"
     if lag > STALE_DAYS: st = "🟠 Automático, datos retrasados"
+    if r.get("stale"): st = "🟠 Fuente caída (último dato conservado)"; note = f"Fuente no disponible en la última ejecución: {r['error'][:80]}"
     vals = "; ".join(f'{x["id"]} {x["value"]:+.2f}' for x in ok)
     rows.append([name, st, r["source"], r["period"], vals, f"{lag} d", note or "", r["url"]])
 for name, why, nxt in MANUAL:

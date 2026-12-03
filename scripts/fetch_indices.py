@@ -145,6 +145,9 @@ SOURCES = [
 def main():
     DATA.mkdir(exist_ok=True); (DATA/"history").mkdir(exist_ok=True)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    last_ok = {}
+    try: last_ok = {r["id"]: r for r in json.loads((DATA / "latest.json").read_text())["indices"]}
+    except Exception: pass
     cache, results = {}, []
     for sid, name, url, parser, unit, src in SOURCES:
         rec = {"id": sid, "name": name, "unit": unit, "source": src, "url": url,
@@ -161,14 +164,22 @@ def main():
                 w = csv.writer(fh); w.writerow(["period", "value"]); w.writerows(series)
         except Exception as e:                       # una fuente rota no detiene el resto
             rec["error"] = f"{type(e).__name__}: {e}"
-            print(f"[WARN] {sid}: {rec['error']}", file=sys.stderr)
+            hp = DATA / "history" / f"{sid}.csv"                 # conservar el último dato bueno del histórico
+            rows = list(csv.reader(open(hp)))[1:] if hp.exists() else []
+            if rows:
+                (p1, v1), (p0, v0) = rows[-1][:2], (rows[-2][:2] if len(rows) > 1 else (None, None))
+                rec.update(ok=True, stale=True, period=p1, value=float(v1), previous_period=p0,
+                           previous_value=float(v0) if v0 is not None else None,
+                           fetched_utc=last_ok.get(sid, {}).get("fetched_utc", rec["fetched_utc"]))
         results.append(rec)
     (DATA/"latest.json").write_text(json.dumps({"generated_utc": now, "indices": results}, indent=2, ensure_ascii=False))
     with open(DATA/"latest.csv", "w", newline="") as fh:
         w = csv.writer(fh); w.writerow(["id","name","period","value","unit","source","ok","url"])
         for r in results: w.writerow([r["id"], r["name"], r.get("period",""), r.get("value",""), r["unit"], r["source"], r["ok"], r["url"]])
     bad = [r["id"] for r in results if not r["ok"]]
-    print(f"{len(results)-len(bad)}/{len(results)} fuentes OK" + (f"; fallidas: {bad}" if bad else ""))
+    down = [r["id"] for r in results if r.get("stale")]
+    print(f"{len(results)-len(bad)-len(down)}/{len(results)} fuentes OK"
+          + (f"; fuente caída (se conserva el último dato): {down}" if down else "") + (f"; fallidas: {bad}" if bad else ""))
     return 1 if len(bad) == len(results) else 0
 
 if __name__ == "__main__":

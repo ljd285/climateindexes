@@ -137,7 +137,7 @@ for r in range(2, df.max_row + 1): df.cell(r, 4).value = None
 r = 2
 for x in J["indices"]:
     df.cell(r, 1, x["id"] + " – " + x["name"]); df.cell(r, 2, x["url"]); df.cell(r, 3, x["source"])
-    df.cell(r, 4, f'{"OK" if x["ok"] else "FAILED: " + x.get("error","")} – tested {GEN}'); r += 1
+    df.cell(r, 4, f'{"STALE – source down, last good value kept: " + x.get("error","")[:60] if x.get("stale") else "OK" if x["ok"] else "FAILED: " + x.get("error","")} – tested {GEN}'); r += 1
 
 out = ROOT/"output"; out.mkdir(exist_ok=True)
 f = out/f"climate_indices_{GEN[:7]}.xlsx"; wb.save(f); print("escrito", f)
