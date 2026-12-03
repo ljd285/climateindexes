@@ -62,6 +62,14 @@ for r in range(5, 26):
         pe = recs[0]["period"]; age = (date.fromisoformat(GEN) - date(int(pe[:4]), int(pe[5:7]), 28)).days
         if age > 75:
             lab, col = f"⚠ STALE – data only to {pe}; do not read as current", GREY
+        if "SPV" in ids:                                   # anomalía frente a la climatología 1991-2020
+            cp = ROOT / "data/climatology/SPV_u10_60n_1991-2020.csv"
+            if cp.exists():
+                crow = {c["mmdd"]: c for c in csv.DictReader(open(cp))}.get(pe[5:10] if len(pe) == 10 else "")
+                if crow:
+                    v0 = recs[0]["value"]
+                    note += (f" Anomaly vs 1991–2020 mean for this day: {v0 - float(crow['mean']):+.1f} m/s "
+                             f"(mean {float(crow['mean']):.1f}; normal range p10–p90: {float(crow['p10']):.1f} to {float(crow['p90']):.1f}; NCEP/NCAR reanalysis).")
         ws.cell(r, 5).value = f"{lab}\n{vals}{note}" if lab else vals
         ws.cell(r, 6).value = f'{recs[0]["source"]}; data to {recs[0]["period"]}; fetched {GEN}'
         ws.cell(r, 5).fill = PatternFill("solid", fgColor=col)

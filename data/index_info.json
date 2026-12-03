@@ -13,7 +13,9 @@
     "name": "Vórtice polar estratosférico / calentamientos súbitos",
     "measures": "Intensidad del viento del oeste a 10 hPa y 60°N. Un calentamiento súbito (SSW) lo invierte y suele partir el vórtice.",
     "europe": "Tras un SSW, unas 2 de cada 3 veces sigue NAO/AO negativos durante semanas: frío y nieve en el norte y centro de Europa. Un vórtice fuerte favorece inviernos suaves y tormentosos.",
-    "note": "Calculado a partir de los análisis GFS de NOAA (viento zonal medio a 10 hPa y 60°N, media de 4 análisis diarios). La serie empieza el día de activación (GFS solo conserva ~10 días). Ojo: valores negativos en verano son normales; un calentamiento súbito (SSW) es la inversión en invierno (nov–mar)."
+    "note": "Calculado a partir de los análisis GFS de NOAA (viento zonal medio a 10 hPa y 60°N, media de 4 análisis diarios). La serie empieza el día de activación (GFS solo conserva ~10 días). Ojo: valores negativos en verano son normales; un calentamiento súbito (SSW) es la inversión en invierno (nov–mar).",
+    "climatology": "data/climatology/SPV_u10_60n_1991-2020.csv",
+    "clim_label": "media 1991–2020 (reanálisis NCEP/NCAR)"
   },
   "AO": {
     "rank": 3,

@@ -71,3 +71,10 @@ Siguiente candidato: **SPV vía GFS** (decodificar con `pygrib`, acumulando un v
 - Al mismo tiempo: si una fuente cae (p. ej. NCEI devolvió 503 al PDO), se conserva el último dato y se marca «Fuente caída».
 
 Pendiente manual: **MOi** y **AMOC**.
+
+## Actualización 2026-12-03: climatología del vórtice polar
+- `scripts/build_spv_climatology.py` (ejecución única): climatología 1991–2020 del U medio a 10 hPa y 60°N por día del año, desde el reanálisis NCEP/NCAR diario de PSL (OPeNDAP). Media y percentiles 5/10/25/50/75/90/95, con ventana de ±7 días (450 muestras por día). Resultado versionado en `data/climatology/SPV_u10_60n_1991-2020.csv`.
+- Comprobaciones: los mínimos anuales coinciden con SSW conocidos (ene-2009 −28,6; feb-2018 −23,2; ene-2019 −19,8 m/s); media +31,6 a mediados de enero y −11,5 en julio.
+- Visor: el panel del SPV muestra la temporada (jul–jun) frente a la climatología, con anomalía y percentil aproximado; la tarjeta incluye la anomalía. El Excel añade la anomalía a la celda de estado.
+- Estado a 2-dic-2026: +32,1 m/s, anomalía +2,3 respecto a la media del día (29,8); percentil ≈ 57, dentro del rango normal (p10–p90: 16,4 a 42,4).
+- **Limitación**: el valor operativo es de análisis GFS y la climatología de un reanálisis distinto; pueden diferir unos m/s. No se ha podido cuantificar ese sesgo porque no hay periodo común. Los percentiles son orientativos.
