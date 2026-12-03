@@ -16,7 +16,7 @@ Prioridad Europa,Índice,Nombre,Estado,Fuente,Último dato,Valor,Antigüedad,Not
 #15 Bajo (largo plazo),AMOC,Circulación Meridional de Retorno del Atlántico,🔴 No automatizado,—,—,—,—,RAPID publica NetCDF con 1–2 años de retraso (no existe valor actual),Descarga anual de rapid.ac.uk; mostrar fecha del último dato
 #16 Bajo,TNA,Índice del Atlántico Norte Tropical,🟢 Automático,NOAA PSL,2026-09,TNA +0.64,66 d,,https://psl.noaa.gov/data/correlation/tna.data
 #17 Bajo,POL,Patrón Polar/Eurasia,🟢 Automático,NOAA CPC,2026-10,POL -0.42,36 d,,https://ftp.cpc.ncep.noaa.gov/wd52dg/data/indices/tele_index.nh
-#18 Bajo,PDO,Oscilación Decadal del Pacífico,🔴 Fallo,,,,,Error en la última ejecución,
+#18 Bajo,PDO,Oscilación Decadal del Pacífico,🟠 Fuente caída (último dato conservado),NOAA NCEI,2026-10,PDO -2.20,36 d,Fuente no disponible en la última ejecución: HTTPError: HTTP Error 503: Service Unavailable,https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/ersst.v5.pdo.dat
 #19 Bajo,IPO,Oscilación Interdecadal del Pacífico (índice TPI),🟢 Automático,NOAA PSL,2026-10,IPO +1.28,36 d,,https://psl.noaa.gov/data/timeseries/IPOTPI/tpi.timeseries.ersstv5.data
 #20 Bajo,SOI,Índice de Oscilación del Sur,🟢 Automático,NOAA CPC,2026-11,SOI -1.10,5 d,Escala CPC estandarizada; BoM (×10) bloquea clientes automáticos (403),https://www.cpc.ncep.noaa.gov/data/indices/soi
 #21 Mínimo,SAM,Modo Anular del Sur (Oscilación Antártica),🟢 Automático,NOAA CPC,2026-10,SAM +0.36,36 d,,https://www.cpc.ncep.noaa.gov/products/precip/CWlink/daily_ao_index/aao/monthly.aao.index.b79.current.ascii.table

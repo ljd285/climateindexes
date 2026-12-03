@@ -1,6 +1,6 @@
 # Estado de la automatización
 
-Generado: 2026-12-03 · 🟢 14 automáticos · 🟡 3 calculados · 🟠 1 con retraso · 🔴 3 no automatizados
+Generado: 2026-12-03 · 🟢 14 automáticos · 🟡 3 calculados · 🟠 2 con retraso · 🔴 2 no automatizados
 
 | Prioridad Europa | Índice | Nombre | Estado | Fuente | Último dato | Valor | Antigüedad | Notas / motivo |
 |---|---|---|---|---|---|---|---|---|
@@ -21,7 +21,7 @@ Generado: 2026-12-03 · 🟢 14 automáticos · 🟡 3 calculados · 🟠 1 con 
 | #15 Bajo (largo plazo) | AMOC | Circulación Meridional de Retorno del Atlántico | 🔴 No automatizado | — | — | — | — | RAPID publica NetCDF con 1–2 años de retraso (no existe valor actual) |
 | #16 Bajo | TNA | Índice del Atlántico Norte Tropical | 🟢 Automático | NOAA PSL | 2026-09 | TNA +0.64 | 66 d |  |
 | #17 Bajo | POL | Patrón Polar/Eurasia | 🟢 Automático | NOAA CPC | 2026-10 | POL -0.42 | 36 d |  |
-| #18 Bajo | PDO | Oscilación Decadal del Pacífico | 🔴 Fallo |  |  |  |  | Error en la última ejecución |
+| #18 Bajo | PDO | Oscilación Decadal del Pacífico | 🟠 Fuente caída (último dato conservado) | NOAA NCEI | 2026-10 | PDO -2.20 | 36 d | Fuente no disponible en la última ejecución: HTTPError: HTTP Error 503: Service Unavailable |
 | #19 Bajo | IPO | Oscilación Interdecadal del Pacífico (índice TPI) | 🟢 Automático | NOAA PSL | 2026-10 | IPO +1.28 | 36 d |  |
 | #20 Bajo | SOI | Índice de Oscilación del Sur | 🟢 Automático | NOAA CPC | 2026-11 | SOI -1.10 | 5 d | Escala CPC estandarizada; BoM (×10) bloquea clientes automáticos (403) |
 | #21 Mínimo | SAM | Modo Anular del Sur (Oscilación Antártica) | 🟢 Automático | NOAA CPC | 2026-10 | SAM +0.36 | 36 d |  |
