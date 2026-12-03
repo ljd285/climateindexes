@@ -6,7 +6,6 @@ Es un cálculo propio: NO coincide exactamente con la serie oficial de PSL (detr
 Caché incremental en data/history/_ersst_region_means.csv (solo se pide lo que falta).
 """
 import csv, math, re, time, urllib.error, urllib.request
-from datetime import datetime, timedelta
 from pathlib import Path
 
 BASE = "https://psl.noaa.gov/thredds/dodsC/Datasets/noaa.ersst.v5/sst.mnmean.nc"
@@ -52,7 +51,8 @@ def _chunk(t_a, t_b):
 def amo_series():
     have = {}
     if CACHE.exists():
-        for r in csv.DictReader(open(CACHE)): have[int(r["t"])] = (float(r["natl"]), float(r["glob"]))
+        with open(CACHE) as fh:
+            for r in csv.DictReader(fh): have[int(r["t"])] = (float(r["natl"]), float(r["glob"]))
     n = _ntime()
     missing = [t for t in range(T0, n) if t not in have]
     def save():

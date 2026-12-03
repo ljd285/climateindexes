@@ -35,18 +35,20 @@ def _decode(b):
     fd, path = tempfile.mkstemp(suffix=".grib2")
     try:
         with os.fdopen(fd, "wb") as fh: fh.write(b)
-        g = pygrib.open(path).message(1)
+        grbs = pygrib.open(path); g = grbs.message(1)
         lat = float(g.latitudes.mean())
         if abs(lat - 60) > 0.5 or int(g.level) != 10 or g.shortName not in ("u", "10u", "UGRD"):
             raise ValueError(f"mensaje inesperado: {g.shortName} nivel {g.level} lat {lat}")
-        return float(g.values.mean())
+        val = float(g.values.mean()); grbs.close()
+        return val
     finally:
         os.unlink(path)
 
 def _load():
     c = {}
     if CACHE.exists():
-        for r in csv.DictReader(open(CACHE)): c[r["stamp"]] = float(r["u10_60n"])
+        with open(CACHE) as fh:
+            for r in csv.DictReader(fh): c[r["stamp"]] = float(r["u10_60n"])
     return c
 
 def _save(c):

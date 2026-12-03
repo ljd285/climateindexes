@@ -65,7 +65,7 @@ for r in range(5, 26):
         if "SPV" in ids:                                   # anomalía frente a la climatología 1991-2020
             cp = ROOT / "data/climatology/SPV_u10_60n_1991-2020.csv"
             if cp.exists():
-                crow = {c["mmdd"]: c for c in csv.DictReader(open(cp))}.get(pe[5:10] if len(pe) == 10 else "")
+                with open(cp) as cf: crow = {c["mmdd"]: c for c in csv.DictReader(cf)}.get(pe[5:10] if len(pe) == 10 else "")
                 if crow:
                     v0 = recs[0]["value"]
                     note += (f" Anomaly vs 1991–2020 mean for this day: {v0 - float(crow['mean']):+.1f} m/s "
@@ -81,6 +81,7 @@ for r in range(5, 26):
 
 # ---- Ordenar hoja principal por importancia sobre Europa + columna K ----
 INFO = json.loads((ROOT/"data/index_info.json").read_text())
+IMPACT_EN = {"Muy alto": "Very high", "Alto": "High", "Medio": "Medium", "Bajo": "Low", "Mínimo": "Minimal"}
 KEYMAP = {"ENSO":"RONI","SOI":"SOI","QBO":"QBO30","IOD":"IOD","MJO":"MJO","NAO":"NAO","AO":"AO","SPV":"SPV","EA":"EA",
           "EA/WR":"EAWR","SCAND":"SCAND","POL":"POL","PNA":"PNA","PDO":"PDO","IPO":"IPO","AMO":"AMO","AMOC":"AMOC","TNA":"TNA",
           "SAM":"SAM","MOi":"MOi","WeMOi":"WeMOi"}
@@ -98,14 +99,14 @@ for r, (rank, info, cells, h) in zip(range(5, 26), snap):
     for c, (v, sty) in enumerate(cells, 1):
         ws.cell(r, c).value = v; ws.cell(r, c)._style = sty
     ws.row_dimensions[r].height = h
-    k = ws.cell(r, 11); k._style = copy(cells[9][1]); k.value = f'#{rank} – {info["impact"]}\n{info["name"]}'
+    k = ws.cell(r, 11); k._style = copy(cells[9][1]); k.value = f'#{int(rank)} – {IMPACT_EN.get(info["impact"].split(" (")[0], info["impact"])}{" (" + info["impact"].split(" (")[1].replace("largo plazo)", "long term)") if " (" in info["impact"] else ""}'
     k.alignment = Alignment(wrap_text=True, vertical="top")
 ws.auto_filter.ref = "A4:K25"
 ws["A2"] = ws["A2"].value + " Rows are sorted by relative importance over Europe (qualitative criterion, see data/index_info.json)."
 
 # ---- Hoja: Automation status ----
 st = wb.create_sheet("Automation status", 1)
-rows = list(csv.reader(open(ROOT/"data/status.csv", encoding="utf-8")))
+with open(ROOT/"data/status.csv", encoding="utf-8") as _f: rows = list(csv.reader(_f))
 hdr_fill = PatternFill("solid", fgColor="1F3864")
 for i, row in enumerate(rows, 1):
     for j, v in enumerate(row, 1):
@@ -122,7 +123,7 @@ rv = wb.create_sheet("Recent values", 2)
 hist = {}
 for p in sorted((ROOT/"data/history").glob("*.csv")):
     if p.name.startswith("_") or p.stem == "MJO": continue
-    d = {r["period"]: float(r["value"]) for r in csv.DictReader(open(p))}
+    with open(p) as _f: d = {r["period"]: float(r["value"]) for r in csv.DictReader(_f)}
     hist[p.stem] = d
 months = sorted({m for d in hist.values() for m in d})[-24:]
 rv.cell(1, 1, "Index")

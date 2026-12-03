@@ -1,0 +1,28 @@
+name: CI
+# Comprueba código, datos de configuración y visor en cada cambio relevante (no en los commits diarios de datos).
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/**", "tests/**", "index.html", ".github/**", "data/index_info.json", "requirements.txt"]
+  pull_request:
+    paths: ["scripts/**", "tests/**", "index.html", ".github/**", "data/index_info.json", "requirements.txt"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m unittest discover -s tests -v
+      - name: Validate JSON and workflow YAML
+        run: |
+          pip install pyyaml
+          python - <<'PY'
+          import json, glob, yaml
+          json.load(open("data/index_info.json"))
+          for f in glob.glob(".github/workflows/*.yml"): yaml.safe_load(open(f)); print("ok", f)
+          PY
+      - name: Check viewer JavaScript syntax
+        run: node -e "const s=require('fs').readFileSync('index.html','utf8');new Function(s.match(/<script>([\s\S]*)<\/script>/)[1]);console.log('index.html script ok')"

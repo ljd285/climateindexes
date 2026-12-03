@@ -1,0 +1,2 @@
+openpyxl>=3.1      # generar el Excel (scripts/build_xlsx.py)
+pygrib>=2.1        # decodificar GRIB2 de GFS para el vórtice polar (scripts/derived_spv.py)

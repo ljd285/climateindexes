@@ -14,8 +14,8 @@ jobs:
       - run: python scripts/probe_sources.py
       - name: Publish report
         run: |
-          cat PROBE_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          cat docs/PROBE_REPORT.md >> "$GITHUB_STEP_SUMMARY"
           git config user.name "climateindexes-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add PROBE_REPORT.md
+          git add docs/PROBE_REPORT.md
           git diff --cached --quiet || (git commit -m "docs: source probe report" && git pull --rebase origin main && git push)

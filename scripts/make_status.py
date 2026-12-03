@@ -2,7 +2,7 @@
 """Genera STATUS.md y data/status.csv: estado de automatización de cada índice.
 Se calcula a partir de data/latest.json (resultado real de la última ejecución)."""
 import csv, json
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -69,7 +69,7 @@ hdr = ["Prioridad Europa", "Índice", "Nombre", "Estado", "Fuente", "Último dat
 with open(ROOT/"data/status.csv", "w", newline="") as fh:
     w = csv.writer(fh); w.writerow(hdr); w.writerows(rows)
 n = lambda s: sum(1 for r in rows if r[3].startswith(s))
-md = [f"# Estado de la automatización", "",
+md = ["# Estado de la automatización", "",
       f"Generado: {gen} · 🟢 {n('🟢')} automáticos · 🟡 {n('🟡')} calculados · 🟠 {n('🟠')} con retraso · 🔴 {n('🔴')} no automatizados", "",
       "| " + " | ".join(hdr[:9]) + " |", "|" + "---|" * 9]
 for r in rows: md.append("| " + " | ".join(str(c).replace("|", "/") for c in r[:9]) + " |")

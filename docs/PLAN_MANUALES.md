@@ -1,4 +1,6 @@
-# Plan: automatizar vórtice polar, WeMOi, MOi y AMOC
+# Plan y registro: índices que no eran automatizables
+
+> **Estado actual (2026-12-03)**: WeMOi (aproximado) y vórtice polar **ya están implementados**. Pendientes: **MOi** y **AMOC**. Este documento conserva el razonamiento y las pruebas; las secciones «Actualización» al final son lo más reciente.
 
 Pruebas hechas el 2026-12-02 **desde un entorno con red limitada**. Importante: el runner de GitHub Actions tiene internet abierto,
 así que varias fuentes que aquí aparecen bloqueadas (ub.edu, CDS, NOMADS, BoM…) pueden funcionar allí. Eso se comprueba con el Paso 0.
@@ -47,9 +49,9 @@ así que varias fuentes que aquí aparecen bloqueadas (ub.edu, CDS, NOMADS, BoM�
 - `scripts/derived_wemoi.py`: San Fernando − Venezia Cavanis (ECA&D), estandarizado por mes con base 2010–2019. Lectura por rango HTTP del zip, sin bajar los 253 MB.
 - Validación contra la serie oficial de la UB (126 meses, 2010–2020): **r = 0,79**; el signo coincide en el 82 % de los meses.
 - Último valor: oct-2026 = +0,72 (aprox.). Aparece como «Aproximado» en el visor y con aviso en el Excel.
-- Workflow `Probe sources` (manual) → escribe `PROBE_REPORT.md` con lo que responde cada fuente desde GitHub Actions.
+- Workflow `Probe sources` (manual) → escribe [PROBE_REPORT.md](PROBE_REPORT.md) con lo que responde cada fuente desde GitHub Actions.
 
-## Resultado del sondeo desde GitHub Actions (2026-12-02, ver `PROBE_REPORT.md`)
+## Resultado del sondeo desde GitHub Actions (2026-12-02, ver [PROBE_REPORT.md](PROBE_REPORT.md))
 | Fuente | Resultado | Consecuencia |
 |---|---|---|
 | NOMADS GFS (U 10 hPa, 60°N) | ✅ GRIB2 válido de 2,5 kB, **sin clave** | **SPV viable** con GFS; falta decodificar GRIB2 en el workflow |

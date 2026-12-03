@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sondea desde el runner de GitHub Actions las fuentes que no se pudieron probar en el entorno de desarrollo.
 Escribe PROBE_REPORT.md. Solo lectura; no modifica datos."""
-import sys, time, urllib.request
+import time, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -46,4 +46,4 @@ for ix, name, url, kind in T:
     st, n, s, note = probe(url, kind)
     ok = "✅" if st == 200 else "❌"
     rows.append(f"| {ix} | {name} | {ok} {st} | {n} | {s} | {note} |"); print(rows[-1])
-Path(__file__).resolve().parent.parent.joinpath("PROBE_REPORT.md").write_text("\n".join(rows) + "\n")
+Path(__file__).resolve().parent.parent.joinpath("docs", "PROBE_REPORT.md").write_text("\n".join(rows) + "\n")
