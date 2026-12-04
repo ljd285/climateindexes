@@ -21,8 +21,8 @@ y hace commit de los cambios. `index.html` (GitHub Pages) lee esos ficheros dire
 | Tipo | Índices |
 |---|---|
 | 🟢 Directos (NOAA CPC/PSL/NCEI) | ENSO (RONI, ONI, MEI), SOI, QBO, NAO, AO, EA, EA/WR, SCAND, POL, PNA, PDO, IPO, TNA, SAM, MJO, IOD (con retraso) |
-| 🟡 Calculados aquí | **AMO** (desde ERSSTv5), **WeMOi aproximado** (estaciones ECA&D), **Vórtice polar** (análisis GFS, con climatología 1991–2020) |
-| 🔴 Sin automatizar | MOi, AMOC (ver [docs/PLAN_MANUALES.md](docs/PLAN_MANUALES.md)) |
+| 🟡 Calculados aquí | **AMO** (desde ERSSTv5), **WeMOi aproximado** (estaciones ECA&D), **MOi aproximado** (SLP NCEP/NCAR, r=0,97 con CRU), **Vórtice polar** (análisis GFS, con climatología 1991–2020) |
+| 🔴 Sin automatizar | AMOC (ver [docs/PLAN_MANUALES.md](docs/PLAN_MANUALES.md)) |
 
 Si una fuente cae, se conserva su último dato y se marca «Fuente caída». Si una serie llega truncada o retrocede, no sobrescribe el histórico.
 

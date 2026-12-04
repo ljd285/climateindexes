@@ -80,3 +80,10 @@ Pendiente manual: **MOi** y **AMOC**.
 - Visor: el panel del SPV muestra la temporada (jul–jun) frente a la climatología, con anomalía y percentil aproximado; la tarjeta incluye la anomalía. El Excel añade la anomalía a la celda de estado.
 - Estado a 2-dic-2026: +32,1 m/s, anomalía +2,3 respecto a la media del día (29,8); percentil ≈ 57, dentro del rango normal (p10–p90: 16,4 a 42,4).
 - **Limitación**: el valor operativo es de análisis GFS y la climatología de un reanálisis distinto; pueden diferir unos m/s. No se ha podido cuantificar ese sesgo porque no hay periodo común. Los percentiles son orientativos.
+
+## Actualización (2026-12-04): MOi y AMOC
+
+**MOi → automatizado como índice aproximado** (`scripts/derived_moi.py`). La serie oficial de CRU termina en 2022 y no hay producto en tiempo casi real, así que se reconstruye la definición MOi1 (presión normalizada Argel − El Cairo) con la SLP diaria NCEP/NCAR de PSL (OPeNDAP), interpolación bilineal (CRU usa Bessel de 16 puntos) y normalización 1991–2020.
+Validación frente a `moi1.output.dat` de CRU, 1991–2022: r diaria 0.987, r mensual 0.969, RMSE mensual 0.12 tras calibrar la escala (×0.854). Límite: la reanálisis diaria llega con 2–3 meses de retraso (hoy, feb-2026), por lo que la tarjeta se muestra como "datos retrasados" y no como valor actual. Solo se publica el mes si tiene ≥25 días.
+
+**AMOC → sigue manual.** RAPID publica la serie 2004-04 → 2024-11 (v2024-2, media 17.1±3.2 Sv, MOC mensual) únicamente como NetCDF tras rellenar un formulario con correo electrónico; no hay URL directa. No se ha enviado ningún correo. Para automatizarlo hace falta que el titular del repo autorice un correo para el formulario (o descargar el NetCDF a mano y subirlo a `data/raw/`); después se leería con un lector NetCDF en el workflow y se mostraría como "último dato publicado" con su fecha.

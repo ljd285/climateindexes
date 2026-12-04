@@ -20,7 +20,9 @@ Estado vivo: [../STATUS.md](../STATUS.md). Descripción general: [../README.md](
 | **WeMOi** | Cálculo propio: San Fernando − Venezia (ECA&D, zip leído por rango HTTP) | mensual, ~1 mes de retraso | **Aproximado** (r=0,79 con UB 2010–2020). Padova en ECA&D termina en 1997 |
 | **Vórtice polar** | Cálculo propio: U 10 hPa, 60°N, análisis GFS (NOMADS, GRIB2 con `pygrib`) | diario | Sin histórico previo; climatología 1991–2020 en `data/climatology/` |
 
-Sin automatizar: **MOi** (serie CRU termina en 2022) y **AMOC** (RAPID publica con 1–2 años de retraso). Detalle en [PLAN_MANUALES.md](PLAN_MANUALES.md).
+| **MOi** | Cálculo propio: SLP diaria NCEP/NCAR (PSL OPeNDAP), Argel − El Cairo normalizada | mensual, 2–3 meses de retraso | **Aproximado** (r mensual 0,97 con CRU 1991–2022) |
+
+Sin automatizar: **AMOC** (RAPID: solo NetCDF por formulario con correo; serie hasta nov-2024). Detalle en [PLAN_MANUALES.md](PLAN_MANUALES.md).
 
 ## Decisiones de diseño
 - **Todo estático**: datos versionados en git, visor en GitHub Pages. Un commit diario deja el historial auditable.

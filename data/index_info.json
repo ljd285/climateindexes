@@ -58,7 +58,8 @@
     "impact": "Medio (regional)",
     "name": "Índice de Oscilación del Mediterráneo",
     "measures": "Dipolo de presión entre el Mediterráneo occidental y oriental (Argel menos El Cairo, o Gibraltar menos Lod).",
-    "europe": "MOi+: menos lluvia en el Mediterráneo occidental e Iberia y más en el oriental. Va asociado a la NAO+."
+    "europe": "MOi+: menos lluvia en el Mediterráneo occidental e Iberia y más en el oriental. Va asociado a la NAO+.",
+    "note": "APROXIMADO: calculado desde la presión a nivel del mar diaria de NCEP/NCAR (Argel − El Cairo, normalizada; definición MOi1 de CRU). Correlación mensual 0.97 con la serie CRU (1991–2022). La reanálisis diaria llega con 2–3 meses de retraso: el valor es el último disponible, no el de hoy."
   },
   "RONI": {
     "rank": 9,

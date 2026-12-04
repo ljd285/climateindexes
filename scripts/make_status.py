@@ -29,12 +29,12 @@ MAP = [
  ("AMO",   ["AMO"], "Cálculo propio (Trenberth–Shea, ERSSTv5); corr. 0.79 con serie oficial PSL"),
  ("SPV",   ["SPV"], "Cálculo propio desde análisis GFS (U 10 hPa, 60°N). La serie empieza el día de activación: GFS no guarda histórico"),
  ("WeMOi", ["WeMOi"], "Aproximado: San Fernando − Venezia (sustituta de Padova), ECA&D; corr. 0.79 con serie oficial UB"),
+ ("MOi",   ["MOi"], "Aproximado: SLP NCEP/NCAR Argel − El Cairo normalizada (MOi1 de CRU); corr. mensual 0.97 con CRU 1991–2022. NCEP/NCAR diario termina con ~2–3 meses de retraso"),
  ("TNA",   ["TNA"], None),
  ("SAM",   ["SAM"], None),
 ]
 MANUAL = [  # no automatizables hoy: (índice, motivo, siguiente paso)
- ("AMOC",    "RAPID publica NetCDF con 1–2 años de retraso (no existe valor actual)", "Descarga anual de rapid.ac.uk; mostrar fecha del último dato"),
- ("MOi",     "Serie CRU/UEA termina en 2022; sin producto en tiempo casi real", "Calcular desde SLP de estaciones (ECA&D) o aceptar 'último publicado'"),
+ ("AMOC",    "RAPID publica 1–2 años tarde (última versión: abr 2004–nov 2024, media 17.1±3.2 Sv) y solo se descarga por formulario con correo electrónico", "Necesita un correo autorizado por el titular del repo para pedir el NetCDF; mostrar fecha del último dato"),
 ]
 INFO = json.loads((ROOT/"data/index_info.json").read_text())
 KEY = {"ENSO":"RONI","QBO":"QBO30","EA/WR":"EAWR"}      # fila de la tabla -> clave de index_info.json

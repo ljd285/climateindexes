@@ -115,6 +115,11 @@ def _spv(_text):
     from derived_spv import spv_series
     return spv_series()
 
+def _moi(_text):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from derived_moi import moi_series
+    return moi_series()
+
 # ---------- registro de fuentes ----------
 C = "https://www.cpc.ncep.noaa.gov"
 P = "https://psl.noaa.gov"
@@ -139,6 +144,7 @@ SOURCES = [
  ("TNA",  "TNA",                    f"{P}/data/correlation/tna.data",    parse_psl, "°C", "NOAA PSL"),
  ("AMO",  "AMO (calculado desde ERSSTv5)", "https://psl.noaa.gov/thredds/dodsC/Datasets/noaa.ersst.v5/sst.mnmean.nc", _amo, "°C", "NOAA PSL ERSSTv5 (cálculo propio)"),
  ("WeMOi","WeMOi (aproximado, ECA&D)", "https://knmi-ecad-assets-prd.s3.amazonaws.com/download/ECA_blend_pp.zip", _wemoi, "índice", "ECA&D (cálculo propio, estaciones sustitutas)"),
+ ("MOi",  "Oscilación del Mediterráneo (aproximada, NCEP/NCAR)", "https://psl.noaa.gov/thredds/dodsC/Datasets/ncep.reanalysis.dailyavgs/surface/", _moi, "índice", "NOAA PSL NCEP/NCAR (cálculo propio, Argel−El Cairo)"),
  ("SPV",  "Vórtice polar U10@60N (GFS)", "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl", _spv, "m/s", "NOAA NCEP GFS (cálculo propio)"),
  ("MJO",  "MJO ROMI (amplitud diaria)", f"{P}/mjo/mjoindex/romi.cpcolr.1x.txt", parse_daily_romi, "amplitud", "NOAA PSL"),
 ]
@@ -167,7 +173,7 @@ def main():
         rec = {"id": sid, "name": name, "unit": unit, "source": src, "url": url,
                "fetched_utc": now, "ok": False}
         try:
-            text = cache.setdefault(url, "" if parser in (_amo, _wemoi, _spv) else get(url))
+            text = cache.setdefault(url, "" if parser in (_amo, _wemoi, _spv, _moi) else get(url))
             series = parser(text)
             if not series: raise ValueError("sin datos válidos tras parsear")
             check_series(sid, series)

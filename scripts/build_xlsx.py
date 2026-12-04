@@ -38,7 +38,7 @@ def label(key, ids):
 # fila del Excel (por prefijo del acrónimo) -> ids técnicos
 MAP = {"ENSO": ["RONI","ONI","MEI"], "SOI": ["SOI"], "QBO": ["QBO30"], "IOD": ["IOD"], "MJO": ["MJO"],
        "NAO": ["NAO"], "AO": ["AO"], "EA/WR": ["EAWR"], "EA": ["EA"], "SCAND": ["SCAND"], "POL": ["POL"],
-       "PNA": ["PNA"], "PDO": ["PDO"], "IPO": ["IPO"], "AMO": ["AMO"], "WeMOi": ["WeMOi"], "SPV": ["SPV"], "TNA": ["TNA"], "SAM": ["SAM"]}
+       "PNA": ["PNA"], "PDO": ["PDO"], "IPO": ["IPO"], "AMO": ["AMO"], "WeMOi": ["WeMOi"], "MOi": ["MOi"], "SPV": ["SPV"], "TNA": ["TNA"], "SAM": ["SAM"]}
 def ids_for(acr):
     a = acr.split(" (")[0].split(" /")[0].strip()
     return a, MAP.get(a) or MAP.get(acr.split()[0])
@@ -57,6 +57,7 @@ for r in range(5, 26):
         vals = "; ".join(f'{x["id"]} {x["value"]:+.2f} {x["unit"].replace("índice","index").replace("amplitud","amplitude")} ({x["period"]})' for x in recs)
         note = (" Computed from ERSSTv5 (Trenberth–Shea); not the official PSL series." if "AMO" in ids else
                 " APPROXIMATE: San Fernando minus Venezia (substitute for Padova) from ECA&D; r≈0.79 vs official UB series. ECA&D: non-commercial use, cite Klein Tank et al. 2002." if "WeMOi" in ids else
+                " APPROXIMATE: Algiers minus Cairo SLP from NCEP/NCAR reanalysis (CRU MOi1 definition); monthly r≈0.97 vs CRU 1991-2022; reanalysis lags 2-3 months." if "MOi" in ids else
                 " Computed from NOAA GFS analyses (U 10 hPa, 60°N); series starts at activation date (GFS keeps ~10 days). Negative values are normal in summer." if "SPV" in ids else "")
         from datetime import date
         pe = recs[0]["period"]; age = (date.fromisoformat(GEN) - date(int(pe[:4]), int(pe[5:7]), 28)).days

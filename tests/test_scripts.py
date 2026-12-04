@@ -87,3 +87,14 @@ class WeMOi(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MOi(unittest.TestCase):
+    def test_bilineal_y_diferencia(self):
+        import derived_moi as M
+        grid = {(la, lo): 1000.0 for la in (35.0, 37.5, 30.0, 32.5) for lo in (2.5, 5.0, 30.0, 32.5)}
+        self.assertAlmostEqual(M._bilin(grid, 36.4, 3.1), 1000.0)
+        have = {f"{y}-01-{d:02d}": (1010.0 + d % 3, 1005.0 - d % 3) for y in (1991, 1992) for d in range(1, 29)}
+        out = M.moi_daily(have)
+        self.assertEqual(len(out), 56)
+        self.assertAlmostEqual(sum(out.values()), 0.0, places=6)
