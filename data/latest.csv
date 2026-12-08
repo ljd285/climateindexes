@@ -1,7 +1,7 @@
 id,name,period,value,unit,source,ok,url
 ONI,"ONI (Niño-3.4, 3-mes)",2026-10,2.73,°C,NOAA CPC,True,https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt
 RONI,RONI (Niño-3.4 relativo),2026-10,2.15,°C,NOAA CPC,True,https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt
-MEI,MEI.v2,2026-10,2.53,índice,NOAA PSL,True,https://psl.noaa.gov/enso/mei/data/meiv2.data
+MEI,MEI.v2,2026-11,2.63,índice,NOAA PSL,True,https://psl.noaa.gov/enso/mei/data/meiv2.data
 SOI,SOI estandarizado,2026-11,-1.1,índice,NOAA CPC,True,https://www.cpc.ncep.noaa.gov/data/indices/soi
 IOD,DMI / IOD (mensual),2026-05,0.146,°C,NOAA PSL (HadISST),True,https://psl.noaa.gov/gcos_wgsp/Timeseries/Data/dmi.had.long.data
 QBO30,QBO u30 (CPC),2026-11,14.57,m/s,NOAA CPC,True,https://www.cpc.ncep.noaa.gov/data/indices/qbo.u30.index
@@ -19,5 +19,5 @@ TNA,TNA,2026-09,0.64,°C,NOAA PSL,True,https://psl.noaa.gov/data/correlation/tna
 AMO,AMO (calculado desde ERSSTv5),2026-11,0.086,°C,NOAA PSL ERSSTv5 (cálculo propio),True,https://psl.noaa.gov/thredds/dodsC/Datasets/noaa.ersst.v5/sst.mnmean.nc
 WeMOi,"WeMOi (aproximado, ECA&D)",2026-10,0.72,índice,"ECA&D (cálculo propio, estaciones sustitutas)",True,https://knmi-ecad-assets-prd.s3.amazonaws.com/download/ECA_blend_pp.zip
 MOi,"Oscilación del Mediterráneo (aproximada, NCEP/NCAR)",2026-02,-0.478,índice,"NOAA PSL NCEP/NCAR (cálculo propio, Argel−El Cairo)",True,https://psl.noaa.gov/thredds/dodsC/Datasets/ncep.reanalysis.dailyavgs/surface/
-SPV,Vórtice polar U10@60N (GFS),2026-12-05,30.88,m/s,NOAA NCEP GFS (cálculo propio),True,https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl
-MJO,MJO ROMI (amplitud diaria),2026-12-01,0.75682,amplitud,NOAA PSL,True,https://psl.noaa.gov/mjo/mjoindex/romi.cpcolr.1x.txt
+SPV,Vórtice polar U10@60N (GFS),2026-12-07,34.88,m/s,NOAA NCEP GFS (cálculo propio),True,https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl
+MJO,MJO ROMI (amplitud diaria),2026-12-04,0.96894,amplitud,NOAA PSL,True,https://psl.noaa.gov/mjo/mjoindex/romi.cpcolr.1x.txt
