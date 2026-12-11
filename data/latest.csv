@@ -19,5 +19,5 @@ TNA,TNA,2026-09,0.64,°C,NOAA PSL,True,https://psl.noaa.gov/data/correlation/tna
 AMO,AMO (calculado desde ERSSTv5),2026-11,0.086,°C,NOAA PSL ERSSTv5 (cálculo propio),True,https://psl.noaa.gov/thredds/dodsC/Datasets/noaa.ersst.v5/sst.mnmean.nc
 WeMOi,"WeMOi (aproximado, ECA&D)",2026-10,0.72,índice,"ECA&D (cálculo propio, estaciones sustitutas)",True,https://knmi-ecad-assets-prd.s3.amazonaws.com/download/ECA_blend_pp.zip
 MOi,"Oscilación del Mediterráneo (aproximada, NCEP/NCAR)",2026-02,-0.478,índice,"NOAA PSL NCEP/NCAR (cálculo propio, Argel−El Cairo)",True,https://psl.noaa.gov/thredds/dodsC/Datasets/ncep.reanalysis.dailyavgs/surface/
-SPV,Vórtice polar U10@60N (GFS),2026-12-10,35.72,m/s,NOAA NCEP GFS (cálculo propio),True,https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl
-MJO,MJO ROMI (amplitud diaria),2026-12-06,0.97324,amplitud,NOAA PSL,True,https://psl.noaa.gov/mjo/mjoindex/romi.cpcolr.1x.txt
+SPV,Vórtice polar U10@60N (GFS),2026-12-11,37.03,m/s,NOAA NCEP GFS (cálculo propio),True,https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl
+MJO,MJO ROMI (amplitud diaria),2026-12-07,1.07932,amplitud,NOAA PSL,True,https://psl.noaa.gov/mjo/mjoindex/romi.cpcolr.1x.txt
