@@ -14,7 +14,7 @@ Generado: 2026-12-16 · 🟢 15 automáticos · 🟡 3 calculados · 🟠 2 con 
 | #8 Medio (regional) | MOi | Índice de Oscilación del Mediterráneo | 🟠 Automático, datos retrasados | NOAA PSL NCEP/NCAR (cálculo propio, Argel−El Cairo) | 2026-02 | MOi -0.48 | 291 d | Aproximado: SLP NCEP/NCAR Argel − El Cairo normalizada (MOi1 de CRU); corr. mensual 0.97 con CRU 1991–2022. NCEP/NCAR diario termina con ~2–3 meses de retraso |
 | #9 Medio | ENSO | Índice Oceánico de El Niño relativo | 🟢 Automático | NOAA CPC | 2026-10 | RONI +2.15; ONI +2.73; MEI +2.63 | 49 d |  |
 | #10 Medio | QBO | Oscilación Cuasi-Bienal (viento a 30 hPa) | 🟢 Automático | NOAA CPC | 2026-11 | QBO30 +14.57 | 18 d |  |
-| #11 Medio | MJO | Oscilación de Madden–Julian | 🟢 Automático | NOAA PSL | 2026-12-11 | MJO +1.26 | 5 d | ROMI diario (el RMM de PSL termina en 2021) |
+| #11 Medio | MJO | Oscilación de Madden–Julian | 🟢 Automático | NOAA PSL | 2026-12-12 | MJO +1.23 | 4 d | ROMI diario (el RMM de PSL termina en 2021) |
 | #12 Medio | AMO | Oscilación Multidecadal del Atlántico | 🟡 Calculado | NOAA PSL ERSSTv5 (cálculo propio) | 2026-11 | AMO +0.09 | 18 d | Cálculo propio (Trenberth–Shea, ERSSTv5); corr. 0.79 con serie oficial PSL |
 | #13 Bajo | PNA | Patrón Pacífico–Norteamericano | 🟢 Automático | NOAA CPC | 2026-11 | PNA +2.42 | 18 d |  |
 | #14 Bajo | IOD | Dipolo del Océano Índico (índice DMI) | 🟠 Automático, datos retrasados | NOAA PSL (HadISST) | 2026-05 | IOD +0.15 | 202 d | Mensual de PSL con retraso; el semanal de BoM está bloqueado (403) |
