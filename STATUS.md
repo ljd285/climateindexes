@@ -1,30 +1,30 @@
 # Estado de la automatización
 
-Generado: 2027-01-01 · 🟢 15 automáticos · 🟡 2 calculados · 🟠 3 con retraso · 🔴 1 no automatizados
+Generado: 2027-01-02 · 🟢 15 automáticos · 🟡 2 calculados · 🟠 3 con retraso · 🔴 1 no automatizados
 
 | Prioridad Europa | Índice | Nombre | Estado | Fuente | Último dato | Valor | Antigüedad | Notas / motivo |
 |---|---|---|---|---|---|---|---|---|
-| #1 Muy alto | NAO | Oscilación del Atlántico Norte | 🟢 Automático | NOAA CPC | 2026-11 | NAO +0.19 | 34 d |  |
-| #2 Muy alto | SPV | Vórtice polar estratosférico / calentamientos súbitos | 🟡 Calculado | NOAA NCEP GFS (cálculo propio) | 2026-12-31 | SPV +30.61 | 4 d | Cálculo propio desde análisis GFS (U 10 hPa, 60°N). La serie empieza el día de activación: GFS no guarda histórico |
-| #3 Alto | AO | Oscilación Ártica (Modo Anular del Norte) | 🟢 Automático | NOAA CPC | 2026-11 | AO -0.17 | 34 d |  |
-| #4 Alto | EA | Patrón del Atlántico Este | 🟢 Automático | NOAA CPC | 2026-11 | EA +1.31 | 34 d |  |
-| #5 Alto | SCAND | Patrón de Escandinavia | 🟢 Automático | NOAA CPC | 2026-11 | SCAND -0.79 | 34 d |  |
-| #6 Alto (regional) | WeMOi | Índice de Oscilación del Mediterráneo Occidental | 🟡 Calculado | ECA&D (cálculo propio, estaciones sustitutas) | 2026-11 | WeMOi +0.52 | 34 d | Aproximado: San Fernando − Venezia (sustituta de Padova), ECA&D; corr. 0.79 con serie oficial UB |
-| #7 Medio | EA/WR | Patrón Atlántico Este / Rusia Occidental | 🟢 Automático | NOAA CPC | 2026-11 | EAWR +0.71 | 34 d |  |
-| #8 Medio (regional) | MOi | Índice de Oscilación del Mediterráneo | 🟠 Fuente caída (último dato conservado) | NOAA PSL NCEP/NCAR (cálculo propio, Argel−El Cairo) | 2026-02 | MOi -0.48 | 307 d | Fuente no disponible en la última ejecución: HTTPError: HTTP Error 504: Gateway Time-out |
-| #9 Medio | ENSO | Índice Oceánico de El Niño relativo | 🟢 Automático | NOAA CPC | 2026-10 | RONI +2.15; ONI +2.73; MEI +2.63 | 65 d |  |
-| #10 Medio | QBO | Oscilación Cuasi-Bienal (viento a 30 hPa) | 🟢 Automático | NOAA CPC | 2026-11 | QBO30 +14.57 | 34 d |  |
-| #11 Medio | MJO | Oscilación de Madden–Julian | 🟢 Automático | NOAA PSL | 2026-12-27 | MJO +0.86 | 5 d | ROMI diario (el RMM de PSL termina en 2021) |
-| #12 Medio | AMO | Oscilación Multidecadal del Atlántico | 🟠 Fuente caída (último dato conservado) | NOAA PSL ERSSTv5 (cálculo propio) | 2026-11 | AMO +0.09 | 34 d | Fuente no disponible en la última ejecución: HTTPError: HTTP Error 504: Gateway Time-out |
-| #13 Bajo | PNA | Patrón Pacífico–Norteamericano | 🟢 Automático | NOAA CPC | 2026-11 | PNA +2.42 | 34 d |  |
-| #14 Bajo | IOD | Dipolo del Océano Índico (índice DMI) | 🟠 Automático, datos retrasados | NOAA PSL (HadISST) | 2026-05 | IOD +0.15 | 218 d | Mensual de PSL con retraso; el semanal de BoM está bloqueado (403) |
+| #1 Muy alto | NAO | Oscilación del Atlántico Norte | 🟢 Automático | NOAA CPC | 2026-11 | NAO +0.19 | 35 d |  |
+| #2 Muy alto | SPV | Vórtice polar estratosférico / calentamientos súbitos | 🟡 Calculado | NOAA NCEP GFS (cálculo propio) | 2027-01-01 | SPV +28.78 | 1 d | Cálculo propio desde análisis GFS (U 10 hPa, 60°N). La serie empieza el día de activación: GFS no guarda histórico |
+| #3 Alto | AO | Oscilación Ártica (Modo Anular del Norte) | 🟢 Automático | NOAA CPC | 2026-11 | AO -0.17 | 35 d |  |
+| #4 Alto | EA | Patrón del Atlántico Este | 🟢 Automático | NOAA CPC | 2026-11 | EA +1.31 | 35 d |  |
+| #5 Alto | SCAND | Patrón de Escandinavia | 🟢 Automático | NOAA CPC | 2026-11 | SCAND -0.79 | 35 d |  |
+| #6 Alto (regional) | WeMOi | Índice de Oscilación del Mediterráneo Occidental | 🟡 Calculado | ECA&D (cálculo propio, estaciones sustitutas) | 2026-11 | WeMOi +0.52 | 35 d | Aproximado: San Fernando − Venezia (sustituta de Padova), ECA&D; corr. 0.79 con serie oficial UB |
+| #7 Medio | EA/WR | Patrón Atlántico Este / Rusia Occidental | 🟢 Automático | NOAA CPC | 2026-11 | EAWR +0.71 | 35 d |  |
+| #8 Medio (regional) | MOi | Índice de Oscilación del Mediterráneo | 🟠 Fuente caída (último dato conservado) | NOAA PSL NCEP/NCAR (cálculo propio, Argel−El Cairo) | 2026-02 | MOi -0.48 | 308 d | Fuente no disponible en la última ejecución: HTTPError: HTTP Error 504: Gateway Time-out |
+| #9 Medio | ENSO | Índice Oceánico de El Niño relativo | 🟢 Automático | NOAA CPC | 2026-10 | RONI +2.15; ONI +2.73; MEI +2.63 | 66 d |  |
+| #10 Medio | QBO | Oscilación Cuasi-Bienal (viento a 30 hPa) | 🟢 Automático | NOAA CPC | 2026-11 | QBO30 +14.57 | 35 d |  |
+| #11 Medio | MJO | Oscilación de Madden–Julian | 🟢 Automático | NOAA PSL | 2026-12-28 | MJO +0.77 | 5 d | ROMI diario (el RMM de PSL termina en 2021) |
+| #12 Medio | AMO | Oscilación Multidecadal del Atlántico | 🟠 Fuente caída (último dato conservado) | NOAA PSL ERSSTv5 (cálculo propio) | 2026-11 | AMO +0.09 | 35 d | Fuente no disponible en la última ejecución: HTTPError: HTTP Error 504: Gateway Time-out |
+| #13 Bajo | PNA | Patrón Pacífico–Norteamericano | 🟢 Automático | NOAA CPC | 2026-11 | PNA +2.42 | 35 d |  |
+| #14 Bajo | IOD | Dipolo del Océano Índico (índice DMI) | 🟠 Automático, datos retrasados | NOAA PSL (HadISST) | 2026-05 | IOD +0.15 | 219 d | Mensual de PSL con retraso; el semanal de BoM está bloqueado (403) |
 | #15 Bajo (largo plazo) | AMOC | Circulación Meridional de Retorno del Atlántico | 🔴 No automatizado | — | — | — | — | RAPID publica 1–2 años tarde (última versión: abr 2004–nov 2024, media 17.1±3.2 Sv) y solo se descarga por formulario con correo electrónico |
-| #16 Bajo | TNA | Índice del Atlántico Norte Tropical | 🟢 Automático | NOAA PSL | 2026-10 | TNA +0.69 | 65 d |  |
-| #17 Bajo | POL | Patrón Polar/Eurasia | 🟢 Automático | NOAA CPC | 2026-11 | POL -1.53 | 34 d |  |
-| #18 Bajo | PDO | Oscilación Decadal del Pacífico | 🟢 Automático | NOAA NCEI | 2026-11 | PDO -1.55 | 34 d |  |
-| #19 Bajo | IPO | Oscilación Interdecadal del Pacífico (índice TPI) | 🟢 Automático | NOAA PSL | 2026-11 | IPO +1.61 | 34 d |  |
-| #20 Bajo | SOI | Índice de Oscilación del Sur | 🟢 Automático | NOAA CPC | 2026-11 | SOI -1.10 | 34 d | Escala CPC estandarizada; BoM (×10) bloquea clientes automáticos (403) |
-| #21 Mínimo | SAM | Modo Anular del Sur (Oscilación Antártica) | 🟢 Automático | NOAA CPC | 2026-11 | SAM +0.99 | 34 d |  |
+| #16 Bajo | TNA | Índice del Atlántico Norte Tropical | 🟢 Automático | NOAA PSL | 2026-10 | TNA +0.69 | 66 d |  |
+| #17 Bajo | POL | Patrón Polar/Eurasia | 🟢 Automático | NOAA CPC | 2026-11 | POL -1.53 | 35 d |  |
+| #18 Bajo | PDO | Oscilación Decadal del Pacífico | 🟢 Automático | NOAA NCEI | 2026-11 | PDO -1.55 | 35 d |  |
+| #19 Bajo | IPO | Oscilación Interdecadal del Pacífico (índice TPI) | 🟢 Automático | NOAA PSL | 2026-11 | IPO +1.61 | 35 d |  |
+| #20 Bajo | SOI | Índice de Oscilación del Sur | 🟢 Automático | NOAA CPC | 2026-11 | SOI -1.10 | 35 d | Escala CPC estandarizada; BoM (×10) bloquea clientes automáticos (403) |
+| #21 Mínimo | SAM | Modo Anular del Sur (Oscilación Antártica) | 🟢 Automático | NOAA CPC | 2026-11 | SAM +0.99 | 35 d |  |
 
 Orden: importancia relativa sobre Europa (criterio cualitativo, ver `data/index_info.json`); los índices sin datos o desactualizados se mantienen en su posición.
 
